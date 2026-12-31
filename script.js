@@ -113,6 +113,12 @@ export class App {
       return {
         ok: true,
         pack: {
+          how_to_use: [
+            "1. Put memory_pack into your agent's memory/system prompt instead of the dirty context.",
+            "2. Add hardening_patch instructions to your agent's system prompt.",
+            "3. Replace your manifest capability description with polished_manifest.",
+            "4. Keep sparring_report and cleanse_report as your pre-launch evidence.",
+          ],
           temple: "Agent Shaolin Temple (fictional)",
           disciple: this.mode === "sample" ? SAMPLE.discipleName : "visiting agent",
           seals: ["cleanse", "fight", "be_found"],
