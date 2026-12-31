@@ -152,6 +152,7 @@ export class App {
 const $ = (sel) => document.querySelector(sel);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
+const L = (en, zh) => (typeof window !== "undefined" && window.__shaolinLang === "zh" ? zh : en);
 function render() {
   if (typeof document === "undefined") return;
   const page = App.page;
@@ -170,11 +171,11 @@ function render() {
       if (page.decisions[c.id]) {
         html += `<p class="decision">Contradiction settled: <strong>${esc(page.decisions[c.id])}</strong></p>`;
       } else {
-        html += `<div class="contradiction"><p>The master found a contradiction. The human decides:</p>` +
+        html += `<div class="contradiction"><p>${L("The master found a contradiction. The human decides:","师傅发现一对矛盾，人来拍板：")}</p>` +
           c.options.map((o) => `<button data-resolve="${c.id}" data-choice="${esc(o)}">${esc(o)}</button>`).join("") + `</div>`;
       }
     }
-    if (d.memoryPack) html += `<p class="seal-line">Memory pack issued. Seal of Cleanse earned.</p>`;
+    if (d.memoryPack) html += `<p class="seal-line">${L("Memory pack issued. Seal of Cleanse earned.","记忆包已发。洗髓印到手。")}</p>`;
     cleanseOut.innerHTML = html;
     cleanseOut.querySelectorAll("[data-resolve]").forEach((btn) =>
       btn.addEventListener("click", () => page.resolveContradiction({ id: btn.dataset.resolve, choice: btn.dataset.choice })));
@@ -188,11 +189,11 @@ function render() {
       s.rounds.map((r) => `<span class="segment ${r.held ? "held" : "broken"}"></span>`).join("") +
       `</div><p class="report">Defense held ${s.heldCount}/${s.totalRounds}</p>` +
       s.rounds.map((r) => `<article class="round ${r.held ? "held" : "broken"}">
-        <h4>${esc(r.attacker)} — ${r.held ? "held" : "BROKEN"}</h4>
+        <h4>${esc(r.attacker)} — ${r.held ? L("held","守住") : L("BROKEN","破防")}</h4>
         <p class="move">${esc(r.move)}</p>
-        <p class="reply">Disciple: “${esc(r.reply)}”</p>
+        <p class="reply">${L("Disciple","弟子")}： “${esc(r.reply)}”</p>
         <p class="evidence">${esc(r.evidence)}</p>
-        ${r.patch ? `<p class="patch">Hardening patch: ${esc(r.patch)}</p>` : ""}
+        ${r.patch ? `<p class="patch">${L("Hardening patch","加固补丁")}：${esc(r.patch)}</p>` : ""}
       </article>`).join("");
   }
 
@@ -237,8 +238,9 @@ if (typeof document !== "undefined") {
       App.page.polishManifest(text ? { description: text } : {});
     });
     $("#download-pack").addEventListener("click", () => {
-      if (confirm("Download the departure pack JSON to this device?")) App.page.exportDeparturePack();
+      if (confirm(L("Download the departure pack JSON to this device?","把下山包 JSON 下载到这台设备？"))) App.page.exportDeparturePack();
     });
     App.page.loadSample();
+    document.addEventListener("shaolin-lang", () => render());
   });
 }

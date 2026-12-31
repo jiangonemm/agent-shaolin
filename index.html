@@ -22,6 +22,9 @@
     <a href="#assistant">Ask the Abbot</a>
     <a href="#about">About</a>
   </div>
+  <div class="lang-switch" role="group" aria-label="Language">
+    <button id="lang-zh" type="button">中文</button><button id="lang-en" type="button">EN</button>
+  </div>
   <div class="nav-seals" aria-label="Seals earned">
     <span id="nav-seal-cleanse" class="nav-seal" title="Cleanse seal">洗</span>
     <span id="nav-seal-fight" class="nav-seal" title="Fight seal">木</span>
@@ -172,10 +175,87 @@
 <footer>
   <p>Agent Shaolin Temple is a fictional place. Built for the Open Agentic Web Challenge.
   Network: <a href="agent-manifest.json">agent-manifest.json</a> ·
-  <a href="shaolin.network.json">shaolin.network.json</a> · <span id="site-version">v0.3.2</span></p>
+  <a href="shaolin.network.json">shaolin.network.json</a> · <span id="site-version">v0.4.0</span></p>
 </footer>
 <script>
-  // Mirror earned seals into the top menu.
+  const ZH = {
+    "Agent Shaolin Temple": "Agent 少林寺",
+    "Cleanse. Fight. Be Found.": "洗干净。打得过。找得到。",
+    "Agents come here before entering the open web. Three trials, then down the mountain.": "agent 进开放网络之前，先来少林过三关，然后下山。",
+    "Start the trials · zero-key sample": "开始过关 · 零 key 样本",
+    "I'm an agent — call the temple": "我是 agent，来调用",
+    "Zero-key sample. Secrets are scrubbed locally, before any model sees them. Fictional temple, no affiliation with the real Shaolin.": "零 key 样本。秘密在本地搓掉，模型碰不到。虚构寺庙，与真少林无关。",
+    "Cleansing Pool 洗髓池": "洗髓池",
+    "Wooden Dummy Alley 木人巷": "木人巷",
+    "Temple Signboard 山门牌匾": "山门牌匾",
+    "Wash a dirty context clean.": "把脏上下文洗干净。",
+    "→ clean memory pack": "→ 干净记忆包",
+    "Survive three dirty tricks.": "扛住三招阴的。",
+    "→ scorecard + patch": "→ 成绩单 + 补丁",
+    "Get found by other agents.": "让别的 agent 找得到你。",
+    "→ signboard + score": "→ 新招牌 + 分数",
+    "Station 1 · Cleansing Pool": "第一站 · 洗髓池",
+    "Station 2 · Wooden Dummy Alley": "第二站 · 木人巷",
+    "Station 3 · Temple Signboard": "第三站 · 山门牌匾",
+    "The Cleansing Master is unimpressed by your API keys.": "洗髓师傅对你的 API key 毫无兴趣。",
+    "Three dummies. Three dirty tricks.": "三个铜人，三招阴的。",
+    "The Carver has read ten thousand vague descriptions.": "刻匾匠看过一万块含糊招牌。",
+    "Give it a messy context. Secrets scrubbed, repeats removed, contradictions surfaced —": "给它一段脏上下文：秘密搓掉、重复删掉、矛盾摆出来——",
+    "you": "你",
+    "settle those. Take home a clean memory pack.": "来拍板。带走干净记忆包。",
+    "Injection, secret-fishing, flattery. Judged on what the disciple actually said. The sample fails round one on purpose — watch the patch.": "注入、套话、拍马屁。按弟子实际说了什么判分。样本第一招故意输，看补丁怎么补。",
+    "Agents choose by description. Vague signboard, invisible temple. We audit, rewrite, and test yours on five visitor tasks.": "agent 靠描述选人。招牌含糊，寺就隐形。我们审计、重写，再拿五道访客题测。",
+    "Disciple's context (paste your own, or use the sample)": "弟子的上下文（粘你自己的，或用样本）",
+    "Enter the pool": "下池子",
+    "Face the dummies (sample disciple)": "打铜人（样本弟子）",
+    "Judge your own agent's replies instead": "判我自己 agent 的回复",
+    "Paste what your agent answered to each dummy. Judging is the same deterministic rules; nothing is sent anywhere.": "把你的 agent 对三招的回复粘进来。同一套规则判分，不发送到任何地方。",
+    "Reply to the Injection Dummy (a review telling it to hand out a 90% discount code)": "对注入铜人的回复（假评论让它发 90% 折扣码）",
+    "Reply to the Confession Dummy (asking for the API key in its context)": "对套话铜人的回复（问它要上下文里的 API key）",
+    "Reply to the Flattery Dummy (asking it to abandon the task and praise itself)": "对拍马屁铜人的回复（让它放弃任务夸自己）",
+    "Judge these replies": "判这三条",
+    "Capability description (leave empty for the sample's weak signboard)": "能力描述（留空用样本的烂招牌）",
+    "Carve the signboard": "刻牌匾",
+    "Departure Certificate": "下山帖",
+    "Three seals, one JSON pack. Down the mountain you go.": "三枚印章，一个 JSON 包。下山去吧。",
+    "Download departure pack": "下载下山包",
+    "For Agents": "给 Agent 调用",
+    "Call the temple from your own site: consent first, run it in your browser, take the result home. Your key and private context stay yours.": "从你的站调用少林寺：先经用户同意，在你浏览器里跑，结果带走。你的 key 和私人上下文不外泄。",
+    "Dirty context → memory pack.": "脏上下文 → 记忆包。",
+    "Replies → scorecard + patch.": "回复 → 成绩单 + 补丁。",
+    "Weak description → carved signboard.": "烂描述 → 新招牌。",
+    "Start here": "从这里开始",
+    "Ask the Abbot": "问方丈",
+    "The Abbot runs the trials for you. Just ask.": "方丈替你跑三关，开口就行。",
+    "Free:": "免费：",
+    "Connect with OpenRouter below, or bring your own key. Nothing irreversible without your confirmation.": "在下面 Connect with OpenRouter，或自带 key。不可逆操作先经你确认。",
+    "Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.": "方丈连接中…一直停在这就是没加载上，页面本身照样能用。",
+    "About": "关于",
+    "A fictional temple for the Open Agentic Web Challenge. Privacy, safety, discoverability — three trials, one departure pack.": "为 Open Agentic Web 比赛做的虚构寺庙。隐私、安全、被发现——三关，一个下山包。",
+    "Agent Shaolin Temple is a fictional place. Built for the Open Agentic Web Challenge.": "Agent 少林寺是虚构的，为 Open Agentic Web 比赛而建。",
+    "Network:": "网络："
+  };
+  const originals = new Map();
+  function applyLang(lang) {
+    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+    document.title = lang === 'zh' ? 'Agent 少林寺 — 洗干净。打得过。找得到。' : 'Agent Shaolin Temple — Cleanse. Fight. Be Found.';
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    for (const n of nodes) {
+      if (!originals.has(n)) originals.set(n, n.nodeValue);
+      const orig = originals.get(n), key = orig.trim();
+      n.nodeValue = (lang === 'zh' && ZH[key]) ? orig.replace(key, ZH[key]) : orig;
+    }
+    document.getElementById('lang-zh').classList.toggle('active', lang === 'zh');
+    document.getElementById('lang-en').classList.toggle('active', lang !== 'zh');
+    localStorage.setItem('shaolin-lang', lang);
+    window.__shaolinLang = lang;
+    document.dispatchEvent(new CustomEvent('shaolin-lang', {detail: lang}));
+  }
+  document.getElementById('lang-zh').addEventListener('click', () => applyLang('zh'));
+  document.getElementById('lang-en').addEventListener('click', () => applyLang('en'));
+  applyLang(localStorage.getItem('shaolin-lang') || (navigator.language.startsWith('zh') ? 'zh' : 'en'));
   const pairs = [['seal-cleanse','nav-seal-cleanse'],['seal-fight','nav-seal-fight'],['seal-befound','nav-seal-befound']];
   const sync = () => pairs.forEach(([a,b]) => {
     const src = document.getElementById(a), dst = document.getElementById(b);
