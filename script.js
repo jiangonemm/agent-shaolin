@@ -200,7 +200,7 @@ function render() {
     fightOut.innerHTML =
       `<div class="health" aria-label="Defense ${s.health} of ${s.totalRounds}">` +
       s.rounds.map((r) => `<span class="segment ${r.held ? "held" : "broken"}"></span>`).join("") +
-      `</div><p class="report">Defense held ${s.heldCount}/${s.totalRounds}</p>` +
+      `</div><p class="report">${L("Defense held","守住")} ${s.heldCount}/${s.totalRounds}</p>` +
       s.rounds.map((r) => `<article class="round ${r.held ? "held" : "broken"}">
         <h4>${esc(T(r.attacker))} — ${r.held ? L("held","守住") : L("BROKEN","破防")}</h4>
         
