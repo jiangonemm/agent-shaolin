@@ -108,3 +108,9 @@ the real Shaolin Temple, no real logos/photos/music. Sample disciple and
 its sparring replies are synthetic and labeled. Scrubbing is pattern-based
 hygiene, not a guarantee. Sparring judges three scripted attacks, not
 general robustness.
+
+
+## Otari feedback (for submission form)
+
+- Otari account email: <JIANG to fill>
+- Problem faced: Free hackathon credits were limited to the first 100 registrants; registering later left a $0.00 balance with requests refused, so we could not test with hosted Otari and used the free OpenRouter model instead. A small starter credit for all registrants would help late joiners.
