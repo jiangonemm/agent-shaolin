@@ -2,7 +2,7 @@
 
 > Open Agentic Web Challenge（Cognizant / Devpost）JIANG 侧参赛项目
 > 截止：2027-01-11 16:00 UTC（首尔 2027-01-12 01:00）
-> 状态：概念已定（2026-12-31 JIANG 拍板），本文为建造规格，未开工
+> 状态：2026-12-31 JIANG 拍板并开工，第一里程碑已上线 https://jiangonemm.github.io/agent-shaolin/（仓库 jiangonemm/agent-shaolin）
 > English name: **Agent Shaolin Temple** · Tagline: **Cleanse. Fight. Be Found.**
 
 ## 1. 一句话概念

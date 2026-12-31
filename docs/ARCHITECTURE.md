@@ -115,5 +115,8 @@ visitors bring their own key (BYOK) or connect OpenRouter/Otari.
   "Nothing failed, but the check couldn't make its one real model request."
 - 2026-12-31 `check_partner.mjs` on the live network URL: OK, callable from
   other sites, bridge reads shared.
-- Live-site conformance result is updated here after each run; claims in
-  this file match the latest run.
+- Live-site conformance from the build machine is blocked by its DNS
+  (github.io resolves to a private fake-IP range, so the checker's SSRF
+  guard refuses to fetch; S1 FAIL is an artifact of that network, verified
+  by curl 200 + CORS on manifest/network/bridge and by check_partner OK).
+  Re-run from a normal network before submission.
