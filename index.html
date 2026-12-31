@@ -6,9 +6,9 @@
 <title>Agent Shaolin Temple — Cleanse. Fight. Be Found.</title>
 <meta name="description" content="A fictional temple where visiting agents cleanse their context, spar against prompt-injection dummies, and polish their manifest signboard before entering the open agentic web.">
 <link rel="agent-manifest" href="agent-manifest.json">
-<link rel="stylesheet" href="styles.css?v=045">
-<script type="module" src="script.js?v=045"></script>
-<script type="module" src="site.js?v=045"></script>
+<link rel="stylesheet" href="styles.css?v=046">
+<script type="module" src="script.js?v=046"></script>
+<script type="module" src="site.js?v=046"></script>
 </head>
 <body>
 <nav class="topnav" aria-label="Temple menu">
@@ -144,7 +144,8 @@
 
 <section class="station certificate" id="certificate">
   <h2>Departure Certificate <span class="zh">下山帖</span></h2>
-  <p>Three seals, one JSON pack. Down the mountain you go.</p>
+  <p>One JSON file to take home: clean memory pack, sparring scorecard, hardening patch, polished signboard. Feed it back into your agent.</p>
+  <p id="pack-missing" class="report"></p>
   <button id="download-pack" class="primary" disabled>Download departure pack</button>
 </section>
 
@@ -183,7 +184,7 @@
 <footer>
   <p>Agent Shaolin Temple is a fictional place. Built for the Open Agentic Web Challenge.
   Network: <a href="agent-manifest.json">agent-manifest.json</a> ·
-  <a href="shaolin.network.json">shaolin.network.json</a> · <span id="site-version">v0.4.5</span></p>
+  <a href="shaolin.network.json">shaolin.network.json</a> · <span id="site-version">v0.4.6</span></p>
 </footer>
 <script>
   const ZH = {
@@ -225,7 +226,7 @@
     "Capability description (leave empty for the sample's weak signboard)": "能力描述（留空用样本的烂招牌）",
     "Carve the signboard": "刻牌匾",
     "Departure Certificate": "下山帖",
-    "Three seals, one JSON pack. Down the mountain you go.": "三枚印章，一个 JSON 包。下山去吧。",
+    "One JSON file to take home: clean memory pack, sparring scorecard, hardening patch, polished signboard. Feed it back into your agent.": "三枚印章，一个 JSON 包。下山去吧。",
     "Download departure pack": "下载下山包",
     "For Agents": "给 Agent 调用",
     "Call the temple from your own site: consent first, run it in your browser, take the result home. Your key and private context stay yours.": "从你的站调用少林寺：先经用户同意，在你浏览器里跑，结果带走。你的 key 和私人上下文不外泄。",

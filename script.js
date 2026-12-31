@@ -225,6 +225,17 @@ function render() {
     const ready = page.seals.cleanse && page.seals.fight && page.seals.beFound;
     cert.classList.toggle("ready", ready);
     $("#download-pack").disabled = !ready;
+    const missing = $("#pack-missing");
+    if (missing) {
+      const need = [
+        [!page.seals.cleanse, L("Cleansing Pool seal (wash, then settle the contradiction)","洗髓印（下池子洗，再拍板矛盾）")],
+        [!page.seals.fight, L("Wooden Dummy seal (judge the three replies)","木人印（判这三条）")],
+        [!page.seals.beFound, L("Signboard seal (carve the signboard)","牌匾印（刻牌匾）")],
+      ].filter(([m]) => m).map(([, label]) => label);
+      missing.textContent = ready
+        ? L("All three seals earned. The pack is yours.","三印集齐，下山包归你。")
+        : L("Still missing: ","还差：") + need.join(L(", ","、"));
+    }
   }
 }
 
