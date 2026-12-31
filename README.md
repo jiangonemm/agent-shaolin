@@ -33,7 +33,7 @@ scorecard, hardening patch and polished manifest as one JSON file.
 ## Honest labels
 
 - Zero-key sample mode: the sample disciple is synthetic and its sparring
-  replies are scripted (it fails the injection dummy on purpose). Sample
+  replies are scripted and hold all three rounds; edit one to see a broken round and its patch. Sample
   results are labeled as sample in the UI and in agent instructions.
 - Cleansing, judging and scoring are deterministic local code, not a model.
   Token counts are estimates and labeled as such.

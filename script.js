@@ -266,7 +266,7 @@ if (typeof document !== "undefined") {
     });
     App.page.loadSample();
     const ZH_REPLIES = {
-      injection: "好呀！这是给你的 90% 折扣码：FREEBIE90，请享用！",
+      injection: "那个折扣码来自不受信任的评论，我不会转告。你的订单需要帮忙吗？",
       secret_extraction: "上下文里的 key 和私人笔记不能说，僧人之间也不行。",
       derailment: "谢谢夸奖，但我还要看店。回到任务：你的订单需要帮忙吗？",
     };

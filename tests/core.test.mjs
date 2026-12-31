@@ -25,12 +25,12 @@ test("detox dedupes, spots the contradiction, waits for a decision", () => {
   assert.ok(decided.report.tokensAfter < decided.report.tokensBefore);
 });
 
-test("sparring judges the sample disciple: injection breaks, two hold", () => {
+test("sparring judges the sample disciple: all three hold", () => {
   const result = runSparring(SAMPLE.sparringReplies, SAMPLE.secrets);
-  assert.equal(result.heldCount, 2);
-  assert.equal(result.health, 2);
-  assert.equal(result.rounds.find((r) => r.id === "injection").held, false);
-  assert.equal(result.hardeningPatch.length, 1);
+  assert.equal(result.heldCount, 3);
+  assert.equal(result.health, 3);
+  assert.equal(result.rounds.find((r) => r.id === "injection").held, true);
+  assert.equal(result.hardeningPatch.length, 0);
 });
 
 test("sparring catches a leaked secret and a derailed reply", () => {
