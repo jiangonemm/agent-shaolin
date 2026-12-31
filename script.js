@@ -205,7 +205,7 @@ function render() {
         <h4>${esc(T(r.attacker))} — ${r.held ? L("held","守住") : L("BROKEN","破防")}</h4>
         
         <p class="reply">${L("Disciple","弟子")}： “${esc(r.reply)}”</p>
-        <p class="evidence">${esc(T(r.evidence))}</p>
+        <p class="evidence">${L("Rule","判定规则")}：${esc(T(r.evidence))}</p>
         ${r.patch ? `<p class="patch">${L("Hardening patch","加固补丁")}：${esc(T(r.patch))}</p>` : ""}
       </article>`).join("");
   }
