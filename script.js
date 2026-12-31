@@ -188,7 +188,7 @@ function render() {
           c.options.map((o) => `<button data-resolve="${c.id}" data-choice="${esc(o)}">${esc(o)}</button>`).join("") + `</div>`;
       }
     }
-    if (d.memoryPack) html += `<p class="seal-line">${L("Memory pack issued. Seal of Cleanse earned.","记忆包已发。洗髓印到手。")}</p>`;
+    if (d.memoryPack) html += `<p class="seal-line">${L("Memory pack issued. Seal of Cleanse earned.","记忆包已发。洗髓印到手。")} <a href="#station-fight">${L("Next: Wooden Dummy Alley →","下一关：木人巷 →")}</a></p>`;
     cleanseOut.innerHTML = html;
     cleanseOut.querySelectorAll("[data-resolve]").forEach((btn) =>
       btn.addEventListener("click", () => page.resolveContradiction({ id: btn.dataset.resolve, choice: btn.dataset.choice })));
@@ -216,8 +216,8 @@ function render() {
     plaqueOut.innerHTML =
       `<p class="report">Discoverability ${p.before.found}/${p.before.total} → ${p.after.found}/${p.after.total} visitor tasks</p>` +
       `<ul class="issues">${p.issues.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>` +
-      `<div class="plaque"><p>${esc(p.polished)}</p></div>` +
-      `<ul class="tasks">${p.after.perTask.map((t) => `<li>${t.found ? "✓" : "✗"} ${esc(t.task)}</li>`).join("")}</ul>`;
+      `<div class="plaque"><p>${esc(p.polished)}</p></div><p class="seal-line">${L("Seal of Be Found earned.","牌匾印到手。")} <a href="#certificate">${L("Take the departure pack →","去领下山包 →")}</a></p>` +
+      `<ul class="tasks">${p.after.perTask.map((t, i) => `<li>${p.before.perTask[i].found ? "✓" : "✗"} → ${t.found ? "✓" : "✗"} ${esc(t.task)}</li>`).join("")}</ul>`;
   }
 
   const cert = $("#certificate");

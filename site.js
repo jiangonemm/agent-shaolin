@@ -1,7 +1,7 @@
 // Mounts the assistant inside the existing page. Load it with:
 //   <script type="module" src="site.js"></script>
 // The page needs the mount markup from assistant-section.html.
-import { App } from "./script.js?v=044";
+import { App } from "./script.js?v=045";
 
 /**
  * Boots the browser runtime in the page's assistant section.
