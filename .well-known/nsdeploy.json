@@ -1,0 +1,18 @@
+{
+  "exports": [
+    {
+      "aliases": [
+        "shaolin",
+        "abbot"
+      ],
+      "front_man": "abbot",
+      "network": "shaolin",
+      "url": "shaolin"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  },
+  "protocol": "nsdeploy-link/v1"
+}

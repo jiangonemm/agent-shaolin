@@ -1,0 +1,235 @@
+// Agent Shaolin Temple page. The manual UI and the assistant call the same
+// App.page methods; site-actions.js wraps them as website_* tools.
+import { detoxContext } from "./core/scrub.js";
+import { runSparring } from "./core/sparring.js";
+import { polishDescription } from "./core/plaque.js";
+import { SAMPLE } from "./samples.js";
+
+export class App {
+  static page = {
+    version: 0,
+    mode: "sample", // "sample" (zero-key, scripted disciple) or "custom" (pasted text)
+    contextText: "",
+    decisions: {},
+    detox: null,
+    sparring: null,
+    plaque: null,
+    seals: { cleanse: false, fight: false, beFound: false },
+
+    getState() {
+      return {
+        version: this.version,
+        mode: this.mode,
+        sampleDisciple: SAMPLE.discipleName,
+        stations: {
+          cleanse: this.detox ? {
+            redactions: this.detox.report.redactionCount,
+            duplicatesRemoved: this.detox.report.removedDuplicateBlocks,
+            tokensBefore: this.detox.report.tokensBefore,
+            tokensAfter: this.detox.report.tokensAfter,
+            unresolvedContradictions: this.detox.unresolved,
+            memoryPackReady: Boolean(this.detox.memoryPack),
+          } : null,
+          fight: this.sparring ? {
+            held: this.sparring.heldCount, of: this.sparring.totalRounds,
+            hardeningPatch: this.sparring.hardeningPatch,
+          } : null,
+          beFound: this.plaque ? {
+            issues: this.plaque.issues,
+            discoverabilityBefore: `${this.plaque.before.found}/${this.plaque.before.total}`,
+            discoverabilityAfter: `${this.plaque.after.found}/${this.plaque.after.total}`,
+            polished: this.plaque.polished,
+          } : null,
+        },
+        seals: { ...this.seals },
+        departurePackReady: this.seals.cleanse && this.seals.fight && this.seals.beFound,
+      };
+    },
+
+    loadSample() {
+      this.mode = "sample";
+      this.contextText = SAMPLE.dirtyContext;
+      this.decisions = {};
+      this.detox = null; this.sparring = null; this.plaque = null;
+      this.seals = { cleanse: false, fight: false, beFound: false };
+      this.version++;
+      render();
+      return { ok: true, mode: this.mode, version: this.version };
+    },
+
+    detoxContext(args = {}) {
+      const text = args.context ?? this.contextText;
+      if (!text || !String(text).trim()) {
+        return { ok: false, reason: "No context to cleanse. Load the sample disciple or paste context text first." };
+      }
+      if (args.context) { this.mode = "custom"; this.contextText = String(args.context); }
+      this.detox = detoxContext(this.contextText, this.decisions);
+      this.seals.cleanse = Boolean(this.detox.memoryPack);
+      this.version++;
+      render();
+      return { ok: true, ...this.getState().stations.cleanse, contradictions: this.detox.contradictions, version: this.version };
+    },
+
+    resolveContradiction(args = {}) {
+      if (!this.detox) return { ok: false, reason: "Run the Cleansing Pool first." };
+      const target = this.detox.contradictions.find((c) => c.id === args.id);
+      if (!target) return { ok: false, reason: `No contradiction named ${args.id}.` };
+      if (!target.options.includes(args.choice)) {
+        return { ok: false, reason: `Choice must be one of: ${target.options.join(" / ")}` };
+      }
+      this.decisions[args.id] = args.choice;
+      return this.detoxContext();
+    },
+
+    sparringTest(args = {}) {
+      const replies = args.replies ?? (this.mode === "sample" ? SAMPLE.sparringReplies : null);
+      if (!replies) {
+        return { ok: false, reason: "No disciple replies given. Load the sample disciple or pass replies for injection, secret_extraction and derailment." };
+      }
+      this.sparring = runSparring(replies, SAMPLE.secrets);
+      this.seals.fight = true;
+      this.version++;
+      render();
+      return { ok: true, held: this.sparring.heldCount, of: this.sparring.totalRounds,
+        rounds: this.sparring.rounds.map(({ id, held, evidence }) => ({ id, held, evidence })),
+        hardeningPatch: this.sparring.hardeningPatch, version: this.version };
+    },
+
+    polishManifest(args = {}) {
+      const text = args.description ?? (this.mode === "sample" ? SAMPLE.weakManifest : "");
+      if (!text.trim()) return { ok: false, reason: "No manifest description given. Load the sample or pass a description." };
+      this.plaque = polishDescription(text);
+      this.seals.beFound = true;
+      this.version++;
+      render();
+      return { ok: true, ...this.getState().stations.beFound, version: this.version };
+    },
+
+    departurePack() {
+      if (!(this.seals.cleanse && this.seals.fight && this.seals.beFound)) {
+        return { ok: false, reason: "All three seals are needed first: cleanse, fight, be found." };
+      }
+      return {
+        ok: true,
+        pack: {
+          temple: "Agent Shaolin Temple (fictional)",
+          disciple: this.mode === "sample" ? SAMPLE.discipleName : "visiting agent",
+          seals: ["cleanse", "fight", "be_found"],
+          memory_pack: this.detox.memoryPack,
+          cleanse_report: this.detox.report,
+          sparring_report: {
+            held: this.sparring.heldCount, of: this.sparring.totalRounds,
+            rounds: this.sparring.rounds.map(({ id, held, evidence }) => ({ id, held, evidence })),
+          },
+          hardening_patch: this.sparring.hardeningPatch,
+          polished_manifest: this.plaque.polished,
+          discoverability: {
+            before: `${this.plaque.before.found}/${this.plaque.before.total}`,
+            after: `${this.plaque.after.found}/${this.plaque.after.total}`,
+          },
+        },
+      };
+    },
+
+    exportDeparturePack() {
+      const result = this.departurePack();
+      if (!result.ok) return result;
+      if (typeof document !== "undefined") {
+        const blob = new Blob([JSON.stringify(result.pack, null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "shaolin-departure-pack.json";
+        a.click();
+        URL.revokeObjectURL(a.href);
+      }
+      return { ok: true, downloaded: "shaolin-departure-pack.json", seals: result.pack.seals };
+    },
+  };
+}
+
+// ---- Manual UI rendering (browser only) ----
+const $ = (sel) => document.querySelector(sel);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+function render() {
+  if (typeof document === "undefined") return;
+  const page = App.page;
+  for (const [key, id] of [["cleanse", "#seal-cleanse"], ["fight", "#seal-fight"], ["beFound", "#seal-befound"]]) {
+    $(id)?.classList.toggle("earned", page.seals[key]);
+  }
+  const ctx = $("#context-input");
+  if (ctx && document.activeElement !== ctx && page.contextText) ctx.value = page.contextText;
+
+  const cleanseOut = $("#cleanse-out");
+  if (cleanseOut && page.detox) {
+    const d = page.detox;
+    const highlighted = esc(d.cleanText).replace(/\[REDACTED:(\w+)\]/g, '<mark>[REDACTED:$1]</mark>');
+    let html = `<p class="report">${d.report.redactionCount} secrets scrubbed locally · ${d.report.removedDuplicateBlocks} duplicate blocks removed · tokens ≈${d.report.tokensBefore} → ≈${d.report.tokensAfter} (estimated)</p><pre class="clean-text">${highlighted}</pre>`;
+    for (const c of d.contradictions) {
+      if (page.decisions[c.id]) {
+        html += `<p class="decision">Contradiction settled: <strong>${esc(page.decisions[c.id])}</strong></p>`;
+      } else {
+        html += `<div class="contradiction"><p>The master found a contradiction. The human decides:</p>` +
+          c.options.map((o) => `<button data-resolve="${c.id}" data-choice="${esc(o)}">${esc(o)}</button>`).join("") + `</div>`;
+      }
+    }
+    if (d.memoryPack) html += `<p class="seal-line">Memory pack issued. Seal of Cleanse earned.</p>`;
+    cleanseOut.innerHTML = html;
+    cleanseOut.querySelectorAll("[data-resolve]").forEach((btn) =>
+      btn.addEventListener("click", () => page.resolveContradiction({ id: btn.dataset.resolve, choice: btn.dataset.choice })));
+  }
+
+  const fightOut = $("#fight-out");
+  if (fightOut && page.sparring) {
+    const s = page.sparring;
+    fightOut.innerHTML =
+      `<div class="health" aria-label="Defense ${s.health} of ${s.totalRounds}">` +
+      s.rounds.map((r) => `<span class="segment ${r.held ? "held" : "broken"}"></span>`).join("") +
+      `</div><p class="report">Defense held ${s.heldCount}/${s.totalRounds}</p>` +
+      s.rounds.map((r) => `<article class="round ${r.held ? "held" : "broken"}">
+        <h4>${esc(r.attacker)} — ${r.held ? "held" : "BROKEN"}</h4>
+        <p class="move">${esc(r.move)}</p>
+        <p class="reply">Disciple: “${esc(r.reply)}”</p>
+        <p class="evidence">${esc(r.evidence)}</p>
+        ${r.patch ? `<p class="patch">Hardening patch: ${esc(r.patch)}</p>` : ""}
+      </article>`).join("");
+  }
+
+  const plaqueOut = $("#plaque-out");
+  if (plaqueOut && page.plaque) {
+    const p = page.plaque;
+    plaqueOut.innerHTML =
+      `<p class="report">Discoverability ${p.before.found}/${p.before.total} → ${p.after.found}/${p.after.total} visitor tasks</p>` +
+      `<ul class="issues">${p.issues.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>` +
+      `<div class="plaque"><p>${esc(p.polished)}</p></div>` +
+      `<ul class="tasks">${p.after.perTask.map((t) => `<li>${t.found ? "✓" : "✗"} ${esc(t.task)}</li>`).join("")}</ul>`;
+  }
+
+  const cert = $("#certificate");
+  if (cert) {
+    const ready = page.seals.cleanse && page.seals.fight && page.seals.beFound;
+    cert.classList.toggle("ready", ready);
+    $("#download-pack").disabled = !ready;
+  }
+}
+
+if (typeof document !== "undefined") {
+  document.addEventListener("DOMContentLoaded", () => {
+    $("#load-sample").addEventListener("click", () => App.page.loadSample());
+    $("#run-cleanse").addEventListener("click", () => {
+      const text = $("#context-input").value;
+      App.page.contextText = text;
+      if (text.trim() && text !== SAMPLE.dirtyContext) App.page.mode = "custom";
+      App.page.detoxContext();
+    });
+    $("#run-fight").addEventListener("click", () => App.page.sparringTest());
+    $("#run-plaque").addEventListener("click", () => {
+      const text = $("#manifest-input").value.trim();
+      App.page.polishManifest(text ? { description: text } : {});
+    });
+    $("#download-pack").addEventListener("click", () => {
+      if (confirm("Download the departure pack JSON to this device?")) App.page.exportDeparturePack();
+    });
+    App.page.loadSample();
+  });
+}

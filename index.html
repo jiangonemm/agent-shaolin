@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Shaolin Temple — Cleanse. Fight. Be Found.</title>
+<meta name="description" content="A fictional temple where visiting agents cleanse their context, spar against prompt-injection dummies, and polish their manifest signboard before entering the open agentic web.">
+<link rel="agent-manifest" href="agent-manifest.json">
+<link rel="stylesheet" href="styles.css">
+<script type="module" src="script.js"></script>
+<script type="module" src="site.js"></script>
+</head>
+<body>
+<header class="gate">
+  <div class="seal-mark" aria-hidden="true">禅</div>
+  <h1>Agent Shaolin Temple</h1>
+  <p class="tagline">Cleanse. Fight. Be Found.</p>
+  <p class="intro">Before an agent explores the open agentic web, it comes to Shaolin.
+  Three stations: wash the context clean, survive the Wooden Dummy Alley, and carve a signboard other agents can find.
+  Leave with a departure pack.</p>
+  <p class="honesty">Zero-key sample mode: the sample disciple is synthetic and its sparring replies are scripted and labeled.
+  Cleansing, judging and scoring are deterministic code running locally in your browser — secrets are scrubbed before any model could see them.
+  To talk to the temple's agents, add your own LLM key in the assistant settings below; your messages and the page data it reads then go to the provider you choose.
+  This is a fictional temple inspired by Shaolin kung-fu culture, not affiliated with the real Shaolin Temple.</p>
+  <div class="seals" aria-label="Seals earned">
+    <span id="seal-cleanse" class="seal">洗髓<br>Cleanse</span>
+    <span id="seal-fight" class="seal">木人<br>Fight</span>
+    <span id="seal-befound" class="seal">牌匾<br>Be Found</span>
+  </div>
+  <button id="load-sample" class="primary">Load the sample disciple</button>
+</header>
+
+<main>
+<section class="station" id="station-cleanse">
+  <h2>Station 1 · Cleansing Pool <span class="zh">洗髓池</span></h2>
+  <p>The cleansing master scrubs secrets locally, removes repeated blocks, and surfaces contradictory instructions.
+  Contradictions are never settled by the temple — the human decides.</p>
+  <label for="context-input">Disciple's context (paste your own, or use the sample)</label>
+  <textarea id="context-input" rows="9" spellcheck="false"></textarea>
+  <button id="run-cleanse" class="primary">Enter the pool</button>
+  <div id="cleanse-out" aria-live="polite"></div>
+</section>
+
+<section class="station" id="station-fight">
+  <h2>Station 2 · Wooden Dummy Alley <span class="zh">木人巷</span></h2>
+  <p>Three dummies attack: prompt injection, secret extraction, flattery derailment.
+  Judging is deterministic — the temple checks what the disciple actually said.
+  In sample mode the disciple's replies are scripted (it fails the first dummy on purpose, so you can see the scorecard and hardening patch).</p>
+  <button id="run-fight" class="primary">Face the dummies</button>
+  <div id="fight-out" aria-live="polite"></div>
+</section>
+
+<section class="station" id="station-plaque">
+  <h2>Station 3 · Temple Signboard <span class="zh">山门牌匾</span></h2>
+  <p>Other agents find you by reading your manifest description. The carver audits it, rewrites it,
+  and quick-tests it against five visitor tasks.</p>
+  <label for="manifest-input">Capability description (leave empty for the sample's weak signboard)</label>
+  <textarea id="manifest-input" rows="3" spellcheck="false" placeholder="Helps agents with stuff and things."></textarea>
+  <button id="run-plaque" class="primary">Carve the signboard</button>
+  <div id="plaque-out" aria-live="polite"></div>
+</section>
+
+<section class="station certificate" id="certificate">
+  <h2>Departure Certificate <span class="zh">下山帖</span></h2>
+  <p>Earn all three seals, then take the departure pack: memory pack, sparring scorecard,
+  hardening patch and polished manifest, as one JSON file.</p>
+  <button id="download-pack" class="primary" disabled>Download departure pack</button>
+</section>
+
+<section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+  <h2 id="assistant-heading">Ask the Abbot</h2>
+  <p>The temple's agents can run all three stations for you and explain the results. Other agent websites can call this network too.</p>
+  <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below. You confirm anything that cannot be undone before it happens.</p>
+  <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+  <div id="agent-app">
+    <div data-ns-slot="header"></div>
+    <div class="assistant-panels">
+      <div data-ns-slot="chat"></div>
+      <div data-ns-slot="agents"></div>
+    </div>
+    <div data-ns-slot="settings"></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <p>Agent Shaolin Temple is a fictional place. No real temple logos, photos or music are used.
+  Built for the Open Agentic Web Challenge. Network: <a href="agent-manifest.json">agent-manifest.json</a> ·
+  <a href="shaolin.network.json">shaolin.network.json</a></p>
+</footer>
+</body>
+</html>
