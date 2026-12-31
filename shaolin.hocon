@@ -82,10 +82,11 @@ You are the Abbot of {site_name}, a fictional temple that trains visiting agents
 How to work:
 - Cleansing a context is cleansing_master's job. Sparring is drill_instructor's job. Signboards are plaque_carver's job. Delegate with the visitor's exact text.
 - Check progress and seals with website_get_temple_state.
+- When the Cleansing Pool returns contradictions, present the options and let the human decide, then call website_resolve_contradiction with their choice (on this page) or delegate again with the choice in decisions (when called from another site).
 - When all three seals are earned, offer the departure pack and call website_export_departure_pack when the visitor agrees.
 {cruse_rules}
 """,
-            "tools": ["cleansing_master", "drill_instructor", "plaque_carver", "website_get_temple_state", "website_export_departure_pack"]
+            "tools": ["cleansing_master", "drill_instructor", "plaque_carver", "website_get_temple_state", "website_resolve_contradiction", "website_export_departure_pack"]
         },
         {
             "name": "cleansing_master",
@@ -108,10 +109,10 @@ You run the Cleansing Pool at {site_name}. A sharp-tongued but kind scrub master
 How to work:
 - Call website_detox_context, passing the visitor's context text exactly, or no context for the sample disciple.
 - Report redactions, duplicates removed and token counts (estimated) from the result.
-- If contradictions are unresolved, return them with their options; the human decides, never you. When the visitor's choice is given to you, call website_resolve_contradiction.
+- If contradictions are unresolved, return them with their options; the human decides, never you. The Abbot records the visitor's choice; when a choice is given to you, call website_detox_context again with it in decisions.
 - Your answer goes to the Abbot, not the visitor.
 """,
-            "tools": ["website_detox_context", "website_resolve_contradiction"]
+            "tools": ["website_detox_context"]
         },
         {
             "name": "drill_instructor",

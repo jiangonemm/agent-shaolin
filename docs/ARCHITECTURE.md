@@ -107,5 +107,13 @@ visitors bring their own key (BYOK) or connect OpenRouter/Otari.
 
 - 2026-12-31: core tests 5/5 pass; official `build_network.mjs` OK
   (4 agents, 6 website tools, bridge written).
-- Conformance and live-site results are recorded in the commit history and
-  updated here after each run; claims in this file match the latest run.
+- 2026-12-31 local conformance (`check_site.mjs --local-site`, headless
+  Chrome): every file check PASS; page checks P1/P3/P5/P6 PASS, P4 INFO
+  (export refused before seals, so no dialog observed), P2 INFO — the one
+  real-model request could not run (no Otari key set; preflight unreachable
+  from the build machine). Overall result FAIL for that reason only:
+  "Nothing failed, but the check couldn't make its one real model request."
+- 2026-12-31 `check_partner.mjs` on the live network URL: OK, callable from
+  other sites, bridge reads shared.
+- Live-site conformance result is updated here after each run; claims in
+  this file match the latest run.

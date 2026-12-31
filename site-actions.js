@@ -17,7 +17,7 @@ class SiteActions {
       effect: "write",
       inputSchema: {
         type: "object", additionalProperties: false,
-        properties: { context: { type: "string", maxLength: 20000, description: "The context text to cleanse. Omit for the sample disciple." } },
+        properties: { context: { type: "string", maxLength: 20000, description: "The context text to cleanse. Omit for the sample disciple." }, decisions: { type: "object", additionalProperties: { type: "string" }, description: "Human decisions for contradictions, by id, e.g. {\"length\": \"Keep replies concise\"}. " } },
       },
       execute: (args) => App.page.detoxContext(args),
     });

@@ -29,10 +29,10 @@ class BridgeActions {
       effect: "read", availability: "bridge", callerOrigins: ["*"],
       inputSchema: {
         type: "object", additionalProperties: false, required: ["context"],
-        properties: { context: { type: "string", maxLength: 20000, description: "The context text to cleanse." } },
+        properties: { context: { type: "string", maxLength: 20000, description: "The context text to cleanse." }, decisions: { type: "object", additionalProperties: { type: "string" }, description: "Human decisions for contradictions, by id." } },
       },
       execute: (args) => {
-        const r = detoxContext(args.context ?? "");
+        const r = detoxContext(args.context ?? "", args.decisions ?? {});
         return { cleanText: r.cleanText, contradictions: r.contradictions,
           unresolved: r.unresolved, memoryPack: r.memoryPack, report: r.report };
       },

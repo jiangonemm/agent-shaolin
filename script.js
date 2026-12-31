@@ -63,6 +63,7 @@ export class App {
         return { ok: false, reason: "No context to cleanse. Load the sample disciple or paste context text first." };
       }
       if (args.context) { this.mode = "custom"; this.contextText = String(args.context); }
+      if (args.decisions) Object.assign(this.decisions, args.decisions);
       this.detox = detoxContext(this.contextText, this.decisions);
       this.seals.cleanse = Boolean(this.detox.memoryPack);
       this.version++;
