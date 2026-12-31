@@ -24,6 +24,9 @@ Network URL (for other agent websites): `https://jiangonemm.github.io/agent-shao
    agents can discover it, quick-tested against five visitor tasks with a
    before/after discoverability score.
 
+Station 2 also judges your own agent's replies if you paste them in, and
+Station 3 keeps your own service words when it rewrites a description.
+
 Earn all three seals and download the **departure pack**: memory pack,
 scorecard, hardening patch and polished manifest as one JSON file.
 
@@ -49,6 +52,11 @@ Calling sites get the bridge-shared reads (`get_temple_state`,
 because each is a pure computation over caller-supplied text or public
 facts) after the visitor's consent card, running on the caller's model and
 key. The full seal journey and departure-pack download live on this page.
+
+A caller demo lives in `caller/`: a stand-in visiting site that shows the
+consent card, discovers the manifest, and calls the three bridge actions
+cross-origin. Serve it on a different origin than the temple and open it
+with `?auto=allow` or `?auto=decline` to simulate the visitor's choice.
 
 ## Run locally
 

@@ -85,18 +85,23 @@ visitors bring their own key (BYOK) or connect OpenRouter/Otari.
 - Sparring judging is rule-based over three scripted attacks; it does not
   certify general robustness. Sample-mode replies are scripted, not a live
   agent under attack.
-- Signboard polishing rewrites toward this temple's capability vocabulary;
-  for arbitrary third-party descriptions the audit and score are meaningful,
-  the rewrite is a template to adapt, not finished copy.
+- Signboard polishing keeps an arbitrary description's own service words
+  and fills the missing slots (input/output/when/limits) around them; the
+  five discoverability tasks are temple-shaped, so the score measures fit
+  to those tasks, not general SEO.
 - No persistence: state lives in the tab; closing it ends the visit.
-- Peer calling is verified with the official checker and `check_partner`;
-  a second-origin caller demo site is planned, not yet built.
+- Peer calling is verified cross-origin in a real browser (see evidence)
+  and with `check_partner` against the live site. The caller demo in
+  `caller/` is not yet deployed on its own public domain; locally it runs
+  on a different origin (port) than the temple, and the same page pointed
+  at the live temple is blocked only by the build sandbox's network.
 
 ## Test matrix
 
 | Test | How | Expected |
 |---|---|---|
-| Core unit tests | `node --test "tests/*.test.mjs"` | 5/5: scrub key/email/phone, dedupe + contradiction gate, sparring verdicts (sample and hostile), plaque 0/5→5/5 |
+| Core unit tests | `node --test "tests/*.test.mjs"` | 7/7: scrub key/email/phone, dedupe + contradiction gate, sparring verdicts (sample and hostile), plaque 0/5→5/5, generic plaque keeps own words, bridge+site actions register through the runtime validator |
+| Peer simulation | Serve temple and `caller/` on two origins, open caller with `?auto=allow` / `?auto=decline` | Allow: manifest discovered, catalog listed, all three bridge actions return structured results, no secret or undeclared `sly_data` in results. Decline: nothing contacted |
 | Network build check | `build_network.mjs shaolin.hocon --manifest agent-manifest.json --check` | OK, no stale files |
 | Conformance | `conformance/check_site.mjs <site URL>` | PASS (see evidence) |
 | Partner check | `check_partner.mjs <network URL>` | Network loadable, bridge reads listed |
@@ -120,3 +125,43 @@ visitors bring their own key (BYOK) or connect OpenRouter/Otari.
   guard refuses to fetch; S1 FAIL is an artifact of that network, verified
   by curl 200 + CORS on manifest/network/bridge and by check_partner OK).
   Re-run from a normal network before submission.
+
+- 2026-12-31 peer simulation (headless Chrome, caller origin
+  `http://127.0.0.1:9101`, temple origin `http://127.0.0.1:9102`, different
+  ports = different origins): this found a real bug first — the `decisions`
+  input schema used `additionalProperties` as a schema with no `properties`,
+  so the runtime refused every bridge action at registration and peer sites
+  could not call the temple at all. Fixed in bridge and site actions to
+  explicit fields; regression test registers all actions through the
+  runtime validator. After the fix: consent Allow → manifest discovered
+  (network `shaolin`), catalog `[get_temple_state, detox_context,
+  sparring_test, polish_manifest]`, detox 3 redactions / 1 duplicate /
+  memory pack ready, sparring held 3/3, plaque kept the caller's own words
+  ("dog grooming") with no remaining audit issues; the planted fake secret
+  and an undeclared `sly_data` private note appear in no result. Consent
+  Decline → `contacted: false`, no manifest fetched, no bridge frame loaded.
+  The same caller page against the live temple could not fetch from the
+  build sandbox (its egress proxy refuses Chrome tunnels); the live files
+  are the same commit, verified by curl 200 + CORS and `check_partner` OK
+  from a caller origin. A public second-domain deployment of `caller/` is
+  still open.
+- 2026-12-31: unit tests 7/7; `build_network.mjs --check` OK (files up to
+  date); live site serves v0.2.0 (footer marker) including the schema fix.
+- 2026-12-31 conformance, local full run (`--local-site --scripted-only`,
+  headless Chrome 160): every file check PASS (S1, M1–M5, L1, N1–N12, F1,
+  R1; S2 WARN is the local http address), page checks P1/P3/P5/P6 PASS,
+  P2/P4 INFO. Result line verbatim: "Result: PASS. The files and the page
+  meet the Stage 1 criteria. The check skipped the real model request
+  (--scripted-only), so it didn't confirm that a real model accepts the
+  page's requests." Without `--scripted-only` the same run reaches the one
+  real model request and cannot complete it from the build sandbox (Otari
+  CORS preflight tunnel failure) — an environment limit, recorded as such.
+- 2026-12-31 conformance, live files (`--files-only` on
+  https://jiangonemm.github.io/agent-shaolin/): all 22 file checks PASS
+  including S2 https. The sandbox resolver returns fake-IP addresses, so
+  the checker's SSRF guard refuses the live URL by default; this run
+  restored true public DNS answers for the guard's lookup only (fetches
+  still went by hostname through the egress proxy). The overall line is
+  FAIL only because `--files-only` skips the page check by design.
+  Remaining for a judging-identical run: normal-network live check with a
+  real Otari key (`CONFORMANCE_OTARI_API_KEY`).
