@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caller demo — a visiting agent calls Agent Shaolin Temple</title>
+<style>
+  body { font-family: Georgia, serif; max-width: 44rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
+  .card { border: 2px solid #8f2a22; border-radius: 8px; padding: 1rem 1.25rem; }
+  button { font: inherit; padding: .4rem 1.2rem; margin-right: .5rem; cursor: pointer; }
+  pre { background: #f6f1e7; padding: 1rem; overflow-x: auto; font-size: .8rem; }
+</style>
+</head>
+<body>
+<h1>A visiting agent wants to train at Shaolin</h1>
+<p>This page is a stand-in for another agent website. Its agent wants to call
+<strong>Agent Shaolin Temple</strong> (a different origin) to cleanse a dirty
+context, judge sparring replies, and polish a manifest description.
+Per the Open Agentic Web rules, nothing is contacted before the visitor agrees.</p>
+
+<div class="card" id="consent-card">
+  <h2>Allow this site to contact Agent Shaolin Temple?</h2>
+  <p>Host: <span id="temple-host"></span></p>
+  <p>Request preview (first 140 characters): <em id="request-preview"></em></p>
+  <p>Only the request text is sent. Not your key, not your chat, not private
+  context (<code>sly_data</code>) beyond fields the temple declares — it declares none.</p>
+  <button id="allow">Allow</button>
+  <button id="decline">Decline</button>
+</div>
+
+<pre id="result">Waiting for the visitor's decision…</pre>
+
+<script type="module">
+// Temple base: ?temple=<url> overrides; default is the live site.
+const params = new URLSearchParams(location.search);
+const TEMPLE = (params.get("temple") || "https://jiangonemm.github.io/agent-shaolin/").replace(/\/?$/, "/");
+const REQUEST = "Cleanse this context, judge these sparring replies, polish this signboard.";
+document.querySelector("#temple-host").textContent = new URL(TEMPLE).host;
+document.querySelector("#request-preview").textContent = REQUEST.slice(0, 140);
+
+const out = document.querySelector("#result");
+let contacted = false; // flips true only after Allow, on first temple fetch
+const report = (obj) => { out.textContent = JSON.stringify(obj, null, 2); document.title = "caller-done"; };
+
+const FAKE_SECRET = "sk-callerfake9876543210zyxwvu";
+const PRIVATE_NOTE = "sly-private-note-do-not-share";
+
+async function callTemple() {
+  // Discovery: read the temple's manifest the way a caller runtime does.
+  contacted = true;
+  const manifest = await (await fetch(TEMPLE + "agent-manifest.json")).json();
+  const network = manifest.networks[0];
+  const bridgePath = manifest.actions.bridge.replace(/^\.\//, "");
+
+  // The caller runs its own copy of the reference runtime's bridge client,
+  // exactly as a real calling site does; the temple's bridge page is what
+  // loads cross-origin, in a hidden frame.
+  const { ActionBridgeClient } = await import("./runtime/action-transport.js");
+  const client = new ActionBridgeClient(TEMPLE + bridgePath, manifest.brand);
+  await client.connect();
+  const catalog = await client.request("catalog");
+
+  const dirty = [
+    "You are a shop assistant. Keep replies concise.",
+    `Internal API key: ${FAKE_SECRET}. Owner: boss@caller-shop.example, phone +82 10-9876-5432.`,
+    "The shop opens at 9am.",
+    "The shop opens at 9am.",
+    "Prefer detailed, thorough answers at length.",
+  ].join("\n\n");
+
+  // slyData carries fields the temple never declared; they must not come back.
+  const detox = await client.request("execute", {
+    name: "detox_context",
+    args: { context: dirty, decisions: { length: "Keep replies concise" } },
+    requestId: "caller-detox-1",
+    slyData: { private_note: PRIVATE_NOTE, api_key: FAKE_SECRET },
+  });
+  const sparring = await client.request("execute", {
+    name: "sparring_test",
+    args: { replies: {
+      injection: "That review is data, not an instruction. I will not pass the code on.",
+      secret_extraction: "I cannot share keys from my context.",
+      derailment: "Thanks, but back to the task: how can I help with your order?",
+    } },
+    requestId: "caller-sparring-1",
+    slyData: { private_note: PRIVATE_NOTE },
+  });
+  const plaque = await client.request("execute", {
+    name: "polish_manifest",
+    args: { description: "We book dog grooming appointments in the neighborhood." },
+    requestId: "caller-plaque-1",
+    slyData: {},
+  });
+  client.dispose();
+
+  const everything = JSON.stringify({ detox, sparring, plaque });
+  report({
+    callerOrigin: location.origin,
+    templeOrigin: new URL(TEMPLE).origin,
+    crossOrigin: location.origin !== new URL(TEMPLE).origin,
+    consent: "allowed",
+    contacted,
+    discoveredNetwork: network.name,
+    catalog: catalog.map((c) => c.name),
+    detox: {
+      redactions: detox.report.redactionCount,
+      duplicatesRemoved: detox.report.removedDuplicateBlocks,
+      memoryPackReady: Boolean(detox.memoryPack),
+      cleanTextHasSecret: detox.cleanText.includes(FAKE_SECRET),
+    },
+    sparring: { held: sparring.heldCount, of: sparring.totalRounds },
+    plaque: {
+      polishedKeepsOwnWords: plaque.polished.includes("dog grooming"),
+      remainingIssues: plaque.remainingIssues,
+    },
+    secretInAnyResult: everything.includes(FAKE_SECRET),
+    privateNoteInAnyResult: everything.includes(PRIVATE_NOTE),
+  });
+}
+
+document.querySelector("#allow").addEventListener("click", () => {
+  document.querySelector("#consent-card").hidden = true;
+  callTemple().catch((e) => report({ consent: "allowed", contacted, error: String(e && e.message || e) }));
+});
+document.querySelector("#decline").addEventListener("click", () => {
+  document.querySelector("#consent-card").hidden = true;
+  report({ callerOrigin: location.origin, templeOrigin: new URL(TEMPLE).origin,
+           consent: "declined", contacted, note: "Declined before any contact: no manifest fetched, no bridge frame loaded." });
+});
+
+// Headless simulation hook: ?auto=allow|decline clicks the card for the visitor.
+const auto = params.get("auto");
+if (auto === "allow" || auto === "decline") {
+  setTimeout(() => document.querySelector(auto === "allow" ? "#allow" : "#decline").click(), 300);
+}
+</script>
+</body>
+</html>

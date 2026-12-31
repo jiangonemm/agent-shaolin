@@ -49,3 +49,11 @@ test("plaque polish raises discoverability from weak to full", () => {
   assert.equal(result.after.found, 5);
   assert.ok(discoverability(result.polished).score === 1);
 });
+
+test("plaque polish keeps an arbitrary service's own words and fills slots", () => {
+  const result = polishDescription("We book dog grooming appointments in the neighborhood.");
+  assert.ok(result.polished.includes("dog grooming"), "own service words kept");
+  assert.ok(!result.polished.includes("Shaolin"), "not replaced by temple copy");
+  assert.deepEqual(result.remainingIssues, [], "all slots filled");
+  assert.ok(result.polished.length > result.original.length);
+});

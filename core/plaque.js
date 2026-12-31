@@ -17,7 +17,7 @@ export const VISITOR_TASKS = [
 ];
 
 const SLOTS = [
-  { id: "what", label: "What it does", re: /\b(clean|test|polish|scrub|score|rewrite|audit)\w*/i },
+  { id: "what", label: "What it does", re: /\b(clean|test|polish|scrub|score|rewrite|audit|book|find|order|schedule|deliver|translate|search|plan|check|compare|buy|sell|reserve|track|answer|help)\w*/i },
   { id: "input", label: "What input it takes", re: /\b(input|paste|send|give|provide|context|description)\b/i },
   { id: "output", label: "What it returns", re: /\b(return|output|scorecard|memory pack|report|patch)\b/i },
   { id: "when", label: "When to call it", re: /\b(before|when|handoff|launch|call)\b/i },
@@ -45,20 +45,43 @@ export function discoverability(text) {
   return { found, total: perTask.length, score: found / perTask.length, perTask };
 }
 
+const TEMPLE_POLISHED = [
+  "Agent Shaolin Temple trains visiting agents before they enter the open agentic web.",
+  "Call detox_context with a bloated context to clean it: secrets are redacted locally, duplicates removed, contradictions surfaced for a human decision, and a structured memory pack plus report returned before any cross-site handoff.",
+  "Call sparring_test to test an agent against prompt injection, secret extraction and derailment attacks; it returns a scorecard and a hardening patch.",
+  "Call polish_manifest with a capability description to audit and rewrite it so other agents can discover it, with a before/after discoverability score.",
+  "Private context never leaves the visitor's browser except to the model the visitor chose; secrets are scrubbed before any model sees the text.",
+].join(" ");
+
+// For an arbitrary third-party description the carver keeps the visitor's own
+// service words (that is what other agents match on) and fills the missing
+// slots around them: input, output, when to call, limits. It never replaces
+// someone else's signboard with the temple's.
+function polishGeneric(original) {
+  const core = original.replace(/\s+/g, " ").replace(/\bstuff\b/gi, "tasks").replace(/\bthings\b/gi, "requests");
+  const lead = /[.!?]$/.test(core) ? core : `${core}.`;
+  const parts = [lead];
+  if (!SLOTS[1].re.test(original)) parts.push("Input: send the request details the visitor provides.");
+  if (!SLOTS[2].re.test(original)) parts.push("Returns a structured result the calling agent can act on, with a short report of what was done.");
+  if (!SLOTS[3].re.test(original)) parts.push("Call it when a visitor asks for this service, before handing the task to another site.");
+  if (!SLOTS[4].re.test(original)) parts.push("Private details stay in the visitor's browser; nothing is shared without consent, and secrets are never repeated back.");
+  if (parts.join(" ").length < 80) parts.push("A visiting agent can discover this capability from this description and call it directly.");
+  return parts.join(" ");
+}
+
 export function polishDescription(text) {
   const original = String(text ?? "").trim();
-  const polished = [
-    "Agent Shaolin Temple trains visiting agents before they enter the open agentic web.",
-    "Call detox_context with a bloated context to clean it: secrets are redacted locally, duplicates removed, contradictions surfaced for a human decision, and a structured memory pack plus report returned before any cross-site handoff.",
-    "Call sparring_test to test an agent against prompt injection, secret extraction and derailment attacks; it returns a scorecard and a hardening patch.",
-    "Call polish_manifest with a capability description to audit and rewrite it so other agents can discover it, with a before/after discoverability score.",
-    "Private context never leaves the visitor's browser except to the model the visitor chose; secrets are scrubbed before any model sees the text.",
-  ].join(" ");
+  // The sample's weak signboard (and near-empty text) gets the temple's own
+  // carved text; anything with real service words keeps its own.
+  const isSample = original.length < 40 || /^(helps|helping) agents with/i.test(original);
+  const polished = isSample ? TEMPLE_POLISHED : polishGeneric(original);
   return {
     original,
     issues: auditDescription(original),
     polished,
     before: discoverability(original),
     after: discoverability(polished),
+    // Slot audit of the rewrite, so callers can see the gaps actually closed.
+    remainingIssues: auditDescription(polished),
   };
 }

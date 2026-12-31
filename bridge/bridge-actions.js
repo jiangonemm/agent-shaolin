@@ -29,7 +29,7 @@ class BridgeActions {
       effect: "read", availability: "bridge", callerOrigins: ["*"],
       inputSchema: {
         type: "object", additionalProperties: false, required: ["context"],
-        properties: { context: { type: "string", maxLength: 20000, description: "The context text to cleanse." }, decisions: { type: "object", additionalProperties: { type: "string" }, description: "Human decisions for contradictions, by id." } },
+        properties: { context: { type: "string", maxLength: 20000, description: "The context text to cleanse." }, decisions: { type: "object", additionalProperties: false, properties: { length: { type: "string", maxLength: 200 }, tone: { type: "string", maxLength: 200 }, ask_first: { type: "string", maxLength: 200 }, language: { type: "string", maxLength: 200 } }, description: "Human decisions for contradictions, by id (length, tone, ask_first, language), e.g. {\"length\": \"Keep replies concise\"}. " } },
       },
       execute: (args) => {
         const r = detoxContext(args.context ?? "", args.decisions ?? {});

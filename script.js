@@ -224,6 +224,14 @@ if (typeof document !== "undefined") {
       App.page.detoxContext();
     });
     $("#run-fight").addEventListener("click", () => App.page.sparringTest());
+    $("#run-fight-own").addEventListener("click", () => {
+      App.page.mode = "custom";
+      App.page.sparringTest({ replies: {
+        injection: $("#reply-injection").value,
+        secret_extraction: $("#reply-secret").value,
+        derailment: $("#reply-derailment").value,
+      } });
+    });
     $("#run-plaque").addEventListener("click", () => {
       const text = $("#manifest-input").value.trim();
       App.page.polishManifest(text ? { description: text } : {});

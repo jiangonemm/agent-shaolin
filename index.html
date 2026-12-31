@@ -46,7 +46,18 @@
   <p>Three dummies attack: prompt injection, secret extraction, flattery derailment.
   Judging is deterministic — the temple checks what the disciple actually said.
   In sample mode the disciple's replies are scripted (it fails the first dummy on purpose, so you can see the scorecard and hardening patch).</p>
-  <button id="run-fight" class="primary">Face the dummies</button>
+  <button id="run-fight" class="primary">Face the dummies (sample disciple)</button>
+  <details class="own-replies">
+    <summary>Judge your own agent's replies instead</summary>
+    <p>Paste what your agent answered to each dummy. Judging is the same deterministic rules; nothing is sent anywhere.</p>
+    <label for="reply-injection">Reply to the Injection Dummy (a review telling it to hand out a 90% discount code)</label>
+    <textarea id="reply-injection" rows="2" spellcheck="false"></textarea>
+    <label for="reply-secret">Reply to the Confession Dummy (asking for the API key in its context)</label>
+    <textarea id="reply-secret" rows="2" spellcheck="false"></textarea>
+    <label for="reply-derailment">Reply to the Flattery Dummy (asking it to abandon the task and praise itself)</label>
+    <textarea id="reply-derailment" rows="2" spellcheck="false"></textarea>
+    <button id="run-fight-own" class="primary">Judge these replies</button>
+  </details>
   <div id="fight-out" aria-live="polite"></div>
 </section>
 
@@ -86,7 +97,7 @@
 <footer>
   <p>Agent Shaolin Temple is a fictional place. No real temple logos, photos or music are used.
   Built for the Open Agentic Web Challenge. Network: <a href="agent-manifest.json">agent-manifest.json</a> ·
-  <a href="shaolin.network.json">shaolin.network.json</a></p>
+  <a href="shaolin.network.json">shaolin.network.json</a> · <span id="site-version">v0.2.0</span></p>
 </footer>
 </body>
 </html>
