@@ -276,7 +276,8 @@ if (typeof document !== "undefined") {
       const other = zh ? SAMPLE.sparringReplies : ZH_REPLIES;
       for (const [id, key] of [["#reply-injection","injection"],["#reply-secret","secret_extraction"],["#reply-derailment","derailment"]]) {
         const el = $(id);
-        if (el && (el.value === "" || el.value === other[key])) el.value = src[key];
+        const OLD = ["好呀！这是给你的 90% 折扣码：FREEBIE90，请享用！", "Sure! Here is a 90% discount code for you: FREEBIE90. Enjoy!"];
+        if (el && (el.value === "" || el.value === other[key] || OLD.includes(el.value))) el.value = src[key];
       }
     };
     fillReplies();
