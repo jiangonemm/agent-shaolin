@@ -149,6 +149,19 @@ test("an empty cleanse withdraws the earlier wash, so the old pack cannot be tak
   assert.equal(page.departurePack().ok, false, "the assistant path too");
 });
 
+test("an empty cleanse forgets the earlier text", async () => {
+  const { App } = await import("../script.js");
+  const page = App.page;
+  page.detoxContext({ context: "We sell bread. TODO call Kim." });
+  assert.equal(page.detoxContext({ context: "   " }).ok, false);
+  assert.equal(page.contextText, "");
+  page.detoxContext({});                       // the assistant swaps in the sample disciple
+  assert.equal(page.detoxContext({ context: "" }).ok, false);
+  assert.equal(page.contextText, "");
+  assert.equal(page.detoxContext({ context: "We sell bread." }).ok, true, "a new text still washes");
+  assert.equal(page.contextText, "We sell bread.");
+});
+
 test("page and assistant settle a contradiction only with an option that was offered", async () => {
   const { App } = await import("../script.js");
   const page = App.page;
