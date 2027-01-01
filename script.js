@@ -56,6 +56,9 @@ export class App {
       if (typeof document !== "undefined") {
         const ci = document.querySelector("#context-input"); if (ci) ci.value = SAMPLE.dirtyContext;
         const mi = document.querySelector("#manifest-input"); if (mi) mi.value = "";
+        for (const [id,key] of [["#reply-injection","injection"],["#reply-secret","secret_extraction"],["#reply-derailment","derailment"]]) {
+          const el=document.querySelector(id); if(el) el.value = SAMPLE.sparringReplies[key];
+        }
       }
       render();
       return { ok: true, mode: this.mode, version: this.version };
@@ -66,7 +69,7 @@ export class App {
       if (!text || !String(text).trim()) {
         return { ok: false, reason: "No context to cleanse. Load the sample disciple or paste context text first." };
       }
-      if (args.context) { this.mode = "custom"; this.contextText = String(args.context); }
+      if (args.context) { if (String(args.context) !== this.contextText) this.decisions = {}; this.mode = "custom"; this.contextText = String(args.context); }
       if (args.decisions) {
         const valid = {};
         for (const c of findContradictions(this.contextText)) {

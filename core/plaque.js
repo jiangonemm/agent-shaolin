@@ -73,7 +73,7 @@ export function polishDescription(text) {
   const original = String(text ?? "").trim();
   // The sample's weak signboard (and near-empty text) gets the temple's own
   // carved text; anything with real service words keeps its own.
-  const isSample = /^(helps|helping) agents with/i.test(original);
+  const isSample = /^helps agents with stuff and things\.?$/i.test(original);
   const polished = isSample ? TEMPLE_POLISHED : polishGeneric(original);
   return {
     original,

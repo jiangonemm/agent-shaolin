@@ -89,7 +89,11 @@ export function buildMemoryPack(cleanText, decisions = {}) {
   for (const raw of cleanText.split(/\n+/)) {
     const line = raw.trim().replace(/^[-*]\s*/, "");
     if (!line || line.includes("[REDACTED:")) continue;
-    if (rejected.some((re) => re.test(line))) continue;
+    if (rejected.some((re) => re.test(line))) {
+      const todoPart = line.split(/[;；]/).find((part) => /\b(todo|remind|deadline|due)\b/i.test(part) && !rejected.some((re) => re.test(part)));
+      if (todoPart) todos.push(todoPart.trim());
+      continue;
+    }
     if (/\b(todo|remind|deadline|due|by (mon|tue|wed|thu|fri|sat|sun))/i.test(line)) todos.push(line);
     else if (/\b(prefer|like|love|hate|always|never|concise|detailed|formal|casual)\b/i.test(line)) preferences.push(line);
     else facts.push(line);
