@@ -227,3 +227,10 @@ test("plaque polish: only the exact sample signboard gets temple text", () => {
   }
   assert.ok(polishDescription(SAMPLE.weakManifest).polished.includes("Shaolin"), "exact sample still carved");
 });
+
+test("a to-do that holds a password is not carried into the pack", async () => {
+  const { detoxContext } = await import("../core/scrub.js");
+  const r = detoxContext("TODO reset password: correct horse battery by Friday\nTODO call Kim at a@example.com", {});
+  assert.ok(!JSON.stringify(r.memoryPack).includes("horse battery"), "the rest of a spaced password stays out");
+  assert.deepEqual(r.memoryPack.todos, ["TODO call Kim at [REDACTED:email]"], "other scrubbed to-dos are still kept");
+});

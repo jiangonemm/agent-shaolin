@@ -108,7 +108,9 @@ export function buildMemoryPack(cleanText, decisions = {}) {
       // survives: secrets are already [REDACTED:...] placeholders here,
       // and a rejected instruction sentence stays rejected.
       for (const part of splitSentences(line)) {
-        if (TODO_RE.test(part) && !rejected.some((re) => re.test(part))) todos.push(part);
+        // A password may hold spaces and only its first word is masked, so a
+        // part with a password placeholder is not carried into the pack.
+        if (TODO_RE.test(part) && !part.includes("[REDACTED:password]") && !rejected.some((re) => re.test(part))) todos.push(part);
       }
       continue;
     }
