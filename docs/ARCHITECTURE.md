@@ -63,9 +63,11 @@ visitors bring their own key (BYOK) or connect OpenRouter/Otari.
 
 ## Security assumptions
 
-- Secrets are scrubbed locally before any text reaches a model; the temple
-  never claims "nothing leaves the browser" — assistant chat and page data
-  it reads go to the visitor-chosen provider, stated on the page.
+- Text pasted into the Cleansing Pool input is scrubbed locally in the
+  browser before any model sees it. Text typed into the assistant chat goes
+  to the visitor-chosen provider as typed, so sensitive context belongs in
+  the Pool input, not the chat. The temple never claims "nothing leaves
+  the browser".
 - The visitor's key goes only to their chosen provider; this site has no
   server and receives neither key nor context.
 - Bridge reads return only computations over caller-supplied text or public
