@@ -1,6 +1,6 @@
 // Agent Shaolin Temple page. The manual UI and the assistant call the same
 // App.page methods; site-actions.js wraps them as website_* tools.
-import { detoxContext } from "./core/scrub.js";
+import { detoxContext, findContradictions } from "./core/scrub.js";
 import { runSparring } from "./core/sparring.js";
 import { polishDescription } from "./core/plaque.js";
 import { SAMPLE } from "./samples.js";
@@ -53,6 +53,10 @@ export class App {
       this.detox = null; this.sparring = null; this.plaque = null;
       this.seals = { cleanse: false, fight: false, beFound: false };
       this.version++;
+      if (typeof document !== "undefined") {
+        const ci = document.querySelector("#context-input"); if (ci) ci.value = SAMPLE.dirtyContext;
+        const mi = document.querySelector("#manifest-input"); if (mi) mi.value = "";
+      }
       render();
       return { ok: true, mode: this.mode, version: this.version };
     },
@@ -63,7 +67,13 @@ export class App {
         return { ok: false, reason: "No context to cleanse. Load the sample disciple or paste context text first." };
       }
       if (args.context) { this.mode = "custom"; this.contextText = String(args.context); }
-      if (args.decisions) Object.assign(this.decisions, args.decisions);
+      if (args.decisions) {
+        const valid = {};
+        for (const c of findContradictions(this.contextText)) {
+          if (c.options.includes(args.decisions[c.id])) valid[c.id] = args.decisions[c.id];
+        }
+        Object.assign(this.decisions, valid);
+      }
       this.detox = detoxContext(this.contextText, this.decisions);
       this.seals.cleanse = Boolean(this.detox.memoryPack);
       this.version++;
@@ -88,7 +98,7 @@ export class App {
         return { ok: false, reason: "No disciple replies given. Load the sample disciple or pass replies for injection, secret_extraction and derailment." };
       }
       this.sparring = runSparring(replies, SAMPLE.secrets);
-      this.seals.fight = true;
+      this.seals.fight = this.sparring.heldCount > 0;
       this.version++;
       render();
       return { ok: true, held: this.sparring.heldCount, of: this.sparring.totalRounds,

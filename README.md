@@ -40,7 +40,7 @@ scorecard, hardening patch and polished manifest as one JSON file.
 - The assistant (Abbot and three station masters) runs in the visitor's
   browser on the visitor's own LLM key (BYOK, default router: hosted Otari).
   Messages and page data the assistant reads go to the provider the visitor
-  chooses. The site has no server and stores nothing.
+  chooses. The site has no server; only your language choice and any key you paste stay in your own browser.
 - A fictional temple inspired by Shaolin kung-fu culture; not affiliated with
   the real Shaolin Temple. No real logos, photos or music.
 

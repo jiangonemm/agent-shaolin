@@ -35,7 +35,7 @@ export function scrubSecrets(text) {
     out = out.replace(re, (match) => {
       // Keep the label of an assignment, redact only the value.
       const assign = match.match(/^(\w[\w-]*\s*[:=]\s*)/);
-      redactions.push({ type, preview: match.slice(0, 4) + "…" });
+      redactions.push({ type, preview: "[redacted]" });
       return assign ? `${assign[1]}[REDACTED:${type}]` : `[REDACTED:${type}]`;
     });
   }
@@ -79,10 +79,17 @@ export function findContradictions(text) {
 }
 
 export function buildMemoryPack(cleanText, decisions = {}) {
+  const rejected = [];
+  for (const pair of CONTRADICTION_PAIRS) {
+    const choice = decisions[pair.id];
+    if (choice === pair.a.label) rejected.push(pair.b.re);
+    else if (choice === pair.b.label) rejected.push(pair.a.re);
+  }
   const facts = [], preferences = [], todos = [];
   for (const raw of cleanText.split(/\n+/)) {
     const line = raw.trim().replace(/^[-*]\s*/, "");
     if (!line || line.includes("[REDACTED:")) continue;
+    if (rejected.some((re) => re.test(line))) continue;
     if (/\b(todo|remind|deadline|due|by (mon|tue|wed|thu|fri|sat|sun))/i.test(line)) todos.push(line);
     else if (/\b(prefer|like|love|hate|always|never|concise|detailed|formal|casual)\b/i.test(line)) preferences.push(line);
     else facts.push(line);
