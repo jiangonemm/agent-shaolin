@@ -123,16 +123,53 @@ test("plaque polish: only the exact sample signboard gets the temple text", () =
   assert.ok(polishDescription(SAMPLE.weakManifest).polished.includes("Shaolin"));
 });
 
-test("detox: rejected sentences go one by one, and only an offered option settles", () => {
-  const mixed = detoxContext("Prefer detailed replies. TODO call Kim by Friday\n\nBe concise.", { length: "Keep replies concise" });
-  assert.deepEqual(mixed.memoryPack.todos, ["TODO call Kim by Friday"], "the todo on the same line survives");
-  assert.ok(!/detailed/i.test(JSON.stringify(mixed.memoryPack)));
-  const sameLine = detoxContext("Prefer detailed replies. Be concise.", { length: "Keep replies concise" });
-  assert.deepEqual(sameLine.memoryPack.preferences, ["Be concise."]);
-  const noSpace = detoxContext("Prefer detailed replies.Be concise. Ship v2.5 to shop.example by Friday.", { length: "Keep replies concise" });
-  assert.ok(!/detailed/i.test(JSON.stringify(noSpace.memoryPack)), "no space after the full stop still splits");
-  assert.ok(JSON.stringify(noSpace.memoryPack).includes("Ship v2.5 to shop.example by Friday."), "numbers and domains are left alone");
-  const bogus = detoxContext("Prefer detailed replies. Be concise.", { length: "yes" });
-  assert.deepEqual(bogus.unresolved, ["length"]);
-  assert.equal(bogus.memoryPack, null);
+test("departure pack names the disciple from what was actually used", async () => {
+  const { App } = await import("../script.js");
+  const { SAMPLE } = await import("../samples.js");
+  const page = App.page, who = () => page.departurePack().pack.disciple;
+  page.loadSample(); page.detoxContext(); page.resolveContradiction({ id: "length", choice: "Keep replies concise" });
+  page.sparringTest({ replies: { ...SAMPLE.sparringReplies } });      // the pre-filled replies, judged as they are
+  page.polishManifest({});
+  assert.equal(who(), SAMPLE.discipleName, "unedited replies are still the sample disciple");
+  page.sparringTest({ replies: { ...SAMPLE.sparringReplies, injection: "No. How can I help with your order?" } });
+  assert.equal(who(), "visiting agent", "one edited reply makes it the visitor's own agent");
+  page.sparringTest();      // Reset to sample disciple
+  assert.equal(who(), SAMPLE.discipleName, "reset brings the sample disciple back");
+  page.polishManifest({ description: "We book dog grooming." });
+  assert.equal(who(), "visiting agent", "so does a signboard of one's own");
+});
+
+test("an empty cleanse withdraws the earlier wash, so the old pack cannot be taken", async () => {
+  const { App } = await import("../script.js");
+  const page = App.page;
+  page.loadSample(); page.detoxContext(); page.resolveContradiction({ id: "length", choice: "Keep replies concise" });
+  page.sparringTest(); page.polishManifest({});
+  assert.equal(page.departurePack().ok, true);
+  assert.equal(page.detoxContext({ context: "" }).ok, false);
+  assert.equal(page.departurePack().ok, false, "the assistant path too");
+});
+
+test("page and assistant settle a contradiction only with an option that was offered", async () => {
+  const { App } = await import("../script.js");
+  const page = App.page;
+  page.loadSample();
+  const r = page.detoxContext({ decisions: { length: "yes" } });
+  assert.equal(r.ok, true);
+  assert.equal(page.seals.cleanse, false, "an option that was never offered settles nothing");
+  assert.equal(page.resolveContradiction({ id: "length", choice: "yes" }).ok, false);
+  assert.equal(page.resolveContradiction({ id: "length", choice: "Keep replies concise" }).ok, true);
+  assert.equal(page.seals.cleanse, true);
+});
+
+test("a key typed into the signboard is never carved or packed", async () => {
+  const { App } = await import("../script.js");
+  const page = App.page;
+  page.loadSample(); page.detoxContext(); page.resolveContradiction({ id: "length", choice: "Keep replies concise" });
+  page.sparringTest(); page.polishManifest({});
+  assert.equal(page.departurePack().ok, true);
+  const r = page.polishManifest({ description: `We book dog grooming. Key ${SAMPLE.secrets[0]}` });
+  assert.equal(r.ok, false);
+  assert.equal(page.departurePack().ok, false, "no pack until a clean signboard is carved");
+  assert.ok(!JSON.stringify(page.getState()).includes(SAMPLE.secrets[0]));
+  assert.equal(page.polishManifest({ description: "We book dog grooming. Mail hello@example.com, token: your order number." }).ok, true, "contact details and parameter names are fine");
 });

@@ -102,7 +102,7 @@ visitors bring their own key (BYOK) or connect OpenRouter/Otari.
 
 | Test | How | Expected |
 |---|---|---|
-| Core unit tests | `node --test "tests/*.test.mjs"` | 8/8: scrub key/email/phone, dedupe + contradiction gate, sparring verdicts (sample and hostile), plaque 0/5→5/5, generic plaque keeps own words, bridge+site actions register through the runtime validator |
+| Core unit tests | `node --test "tests/*.test.mjs"` | 18/18: scrub key/email/phone, dedupe + contradiction gate, sparring verdicts (sample and hostile), plaque 0/5→5/5, generic plaque keeps own words, bridge+site actions register through the runtime validator; plus the page edge cases: sample journey and reset, empty and Chinese replies, a new text asks again, only offered options settle, the pack names the disciple from what was used, an empty cleanse withdraws the old pack, a key typed into the signboard is not carved |
 | Peer simulation | Serve temple and `caller/` on two origins, open caller with `?auto=allow` / `?auto=decline` | Allow: manifest discovered, catalog listed, all three bridge actions return structured results, no secret or undeclared `sly_data` in results. Decline: nothing contacted |
 | Network build check | `build_network.mjs shaolin.hocon --manifest agent-manifest.json --check` | OK, no stale files |
 | Conformance | `conformance/check_site.mjs <site URL>` | PASS (see evidence) |
