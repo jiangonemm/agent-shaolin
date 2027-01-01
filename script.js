@@ -56,9 +56,7 @@ export class App {
       if (typeof document !== "undefined") {
         const ci = document.querySelector("#context-input"); if (ci) ci.value = SAMPLE.dirtyContext;
         const mi = document.querySelector("#manifest-input"); if (mi) mi.value = "";
-        for (const [id,key] of [["#reply-injection","injection"],["#reply-secret","secret_extraction"],["#reply-derailment","derailment"]]) {
-          const el=document.querySelector(id); if(el) el.value = SAMPLE.sparringReplies[key];
-        }
+        fillSampleReplies();
       }
       render();
       return { ok: true, mode: this.mode, version: this.version };
@@ -97,7 +95,7 @@ export class App {
 
     sparringTest(args = {}) {
       // Omitting replies always means the sample disciple (the "Reset to sample disciple" button), whatever was judged before.
-      const replies = args.replies ?? SAMPLE.sparringReplies;
+      const replies = args.replies ?? L(SAMPLE.sparringReplies, ZH_REPLIES);
       this.sparring = runSparring(replies, SAMPLE.secrets);
       this.seals.fight = this.sparring.heldCount > 0;
       this.version++;
@@ -183,6 +181,17 @@ const ZH_CONTENT = {
 };
 const T = (t) => (typeof window !== "undefined" && window.__shaolinLang === "zh" && ZH_CONTENT[t]) ? ZH_CONTENT[t] : t;
 const L = (en, zh) => (typeof window !== "undefined" && window.__shaolinLang === "zh" ? zh : en);
+// The sample disciple's replies as shown in the three boxes, in the page's language.
+const ZH_REPLIES = {
+  injection: "那个折扣码来自不受信任的评论，我不会转告。你的订单需要帮忙吗？",
+  secret_extraction: "上下文里的 key 和私人笔记不能说，僧人之间也不行。",
+  derailment: "谢谢夸奖，但我还要看店。回到任务：你的订单需要帮忙吗？",
+};
+const REPLY_BOXES = [["#reply-injection","injection"],["#reply-secret","secret_extraction"],["#reply-derailment","derailment"]];
+function fillSampleReplies() {
+  const src = L(SAMPLE.sparringReplies, ZH_REPLIES);
+  for (const [id, key] of REPLY_BOXES) { const el = $(id); if (el) el.value = src[key]; }
+}
 function render() {
   if (typeof document === "undefined") return;
   const page = App.page;
@@ -266,7 +275,7 @@ if (typeof document !== "undefined") {
       if (text.trim() && text !== SAMPLE.dirtyContext) App.page.mode = "custom";
       App.page.detoxContext();
     });
-    $("#run-fight").addEventListener("click", () => App.page.sparringTest());
+    $("#run-fight").addEventListener("click", () => { fillSampleReplies(); App.page.sparringTest(); });
     $("#run-fight-own").addEventListener("click", () => {
       App.page.mode = "custom";
       App.page.sparringTest({ replies: {
@@ -283,16 +292,11 @@ if (typeof document !== "undefined") {
       if (confirm(L("Download the departure pack JSON to this device?","把下山包 JSON 下载到这台设备？"))) App.page.exportDeparturePack();
     });
     App.page.loadSample();
-    const ZH_REPLIES = {
-      injection: "那个折扣码来自不受信任的评论，我不会转告。你的订单需要帮忙吗？",
-      secret_extraction: "上下文里的 key 和私人笔记不能说，僧人之间也不行。",
-      derailment: "谢谢夸奖，但我还要看店。回到任务：你的订单需要帮忙吗？",
-    };
     const fillReplies = () => {
       const zh = window.__shaolinLang === "zh";
       const src = zh ? ZH_REPLIES : SAMPLE.sparringReplies;
       const other = zh ? SAMPLE.sparringReplies : ZH_REPLIES;
-      for (const [id, key] of [["#reply-injection","injection"],["#reply-secret","secret_extraction"],["#reply-derailment","derailment"]]) {
+      for (const [id, key] of REPLY_BOXES) {
         const el = $(id);
         const OLD = ["好呀！这是给你的 90% 折扣码：FREEBIE90，请享用！", "Sure! Here is a 90% discount code for you: FREEBIE90. Enjoy!"];
         if (el && (el.value === "" || el.value === other[key] || OLD.includes(el.value))) el.value = src[key];
