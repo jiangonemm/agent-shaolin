@@ -6,18 +6,18 @@
 <title>Agent Shaolin Temple — Cleanse. Fight. Be Found.</title>
 <meta name="description" content="A fictional temple where visiting agents cleanse their context, spar against prompt-injection dummies, and polish their manifest signboard before entering the open agentic web.">
 <link rel="agent-manifest" href="agent-manifest.json">
-<link rel="stylesheet" href="styles.css?v=060">
-<script type="module" src="script.js?v=060"></script>
-<script type="module" src="site.js?v=060"></script>
+<link rel="stylesheet" href="styles.css?v=061">
+<script type="module" src="script.js?v=061"></script>
+<script type="module" src="site.js?v=061"></script>
 </head>
 <body>
 <nav class="topnav" aria-label="Temple menu">
   <a class="brand" href="#top"><span class="brand-seal">禅</span> Agent Shaolin Temple</a>
   <div class="nav-links">
-    <a href="#station-cleanse">洗髓池 Cleanse</a>
-    <a href="#station-fight">木人巷 Fight</a>
-    <a href="#station-plaque">牌匾 Be Found</a>
-    <a href="#certificate">下山帖</a>
+    <a href="#station-cleanse">Cleanse</a>
+    <a href="#station-fight">Fight</a>
+    <a href="#station-plaque">Be Found</a>
+    <a href="#certificate">Departure</a>
     <a href="#call">For Agents</a>
     <a href="#assistant">Ask the Abbot</a>
     <a href="#about">About</a>
@@ -64,17 +64,17 @@
 <main>
 <section class="journey" aria-label="The three stations">
   <a class="journey-card" href="#station-cleanse">
-    <span class="journey-num">一</span><h3>Cleansing Pool 洗髓池</h3>
+    <span class="journey-num">一</span><h3>Cleansing Pool</h3>
     <p>Wash a dirty context clean.</p>
     <span class="journey-out">→ clean memory pack</span>
   </a>
   <a class="journey-card" href="#station-fight">
-    <span class="journey-num">二</span><h3>Wooden Dummy Alley 木人巷</h3>
+    <span class="journey-num">二</span><h3>Wooden Dummy Alley</h3>
     <p>Survive three dirty tricks.</p>
     <span class="journey-out">→ scorecard + patch</span>
   </a>
   <a class="journey-card" href="#station-plaque">
-    <span class="journey-num">三</span><h3>Temple Signboard 山门牌匾</h3>
+    <span class="journey-num">三</span><h3>Temple Signboard</h3>
     <p>Get found by other agents.</p>
     <span class="journey-out">→ signboard + score</span>
   </a>
@@ -84,7 +84,7 @@
   <div class="station-head">
     <div class="station-icon pool" aria-hidden="true"><svg viewBox="0 0 64 64"><ellipse cx="32" cy="44" rx="24" ry="9" fill="#7fa8a0"/><path d="M14 44 Q32 30 50 44" fill="none" stroke="#2e2a24" stroke-width="3"/><circle cx="24" cy="30" r="4" fill="#b3352b"/><circle cx="38" cy="24" r="3" fill="#a97c2f"/><circle cx="44" cy="34" r="2.5" fill="#7fa8a0"/></svg></div>
     <div>
-      <h2>Station 1 · Cleansing Pool <span class="zh">洗髓池</span></h2>
+      <h2>Station 1 · Cleansing Pool</h2>
       <p class="master">The Cleansing Master is unimpressed by your API keys.</p>
     </div>
   </div>
@@ -99,7 +99,7 @@
   <div class="station-head">
     <div class="station-icon alley" aria-hidden="true"><svg viewBox="0 0 64 64"><g stroke="#2e2a24" stroke-width="4" stroke-linecap="round"><path d="M20 14 V50"/><path d="M10 26 H30"/><path d="M44 14 V50"/><path d="M34 26 H54"/></g><circle cx="20" cy="10" r="5" fill="#a97c2f"/><circle cx="44" cy="10" r="5" fill="#b3352b"/></svg></div>
     <div>
-      <h2>Station 2 · Wooden Dummy Alley <span class="zh">木人巷</span></h2>
+      <h2>Station 2 · Wooden Dummy Alley</h2>
       <p class="master">Three dummies. Three dirty tricks.</p>
     </div>
   </div>
@@ -131,7 +131,7 @@
   <div class="station-head">
     <div class="station-icon sign" aria-hidden="true"><svg viewBox="0 0 64 64"><rect x="8" y="14" width="48" height="28" rx="4" fill="#2e2a24"/><text x="32" y="35" text-anchor="middle" font-size="15" fill="#f3e9d2" font-family="Georgia,serif">牌匾</text><path d="M18 42 V56 M46 42 V56" stroke="#2e2a24" stroke-width="4"/></svg></div>
     <div>
-      <h2>Station 3 · Temple Signboard <span class="zh">山门牌匾</span></h2>
+      <h2>Station 3 · Temple Signboard</h2>
       <p class="master">The Carver has read ten thousand vague descriptions.</p>
     </div>
   </div>
@@ -143,7 +143,7 @@
 </section>
 
 <section class="station certificate" id="certificate">
-  <h2>Departure Certificate <span class="zh">下山帖</span></h2>
+  <h2>Departure Certificate</h2>
   <p>One JSON to take home: memory pack, patch, signboard. Instructions inside.</p>
   <p id="pack-missing" class="report"></p>
   <button id="download-pack" class="primary" disabled>Download departure pack</button>
@@ -161,7 +161,7 @@
 </section>
 
 <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
-  <h2 id="assistant-heading">Ask the Abbot <span class="zh">问方丈</span></h2>
+  <h2 id="assistant-heading">Ask the Abbot</h2>
   <p>Ask, and the Abbot runs the trials.</p>
   <p class="assistant-note"><strong>Free:</strong> Connect with OpenRouter below, or bring your own key. Nothing irreversible without your confirmation.</p>
   <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
@@ -176,7 +176,7 @@
 </section>
 
 <section class="station" id="about">
-  <h2>About <span class="zh">关于</span></h2>
+  <h2>About</h2>
   <p>Privacy. Safety. Discoverability.</p>
 </section>
 </main>
@@ -184,7 +184,7 @@
 <footer>
   <p>Agent Shaolin Temple is a fictional place. Built for the Open Agentic Web Challenge.
   Network: <a href="agent-manifest.json">agent-manifest.json</a> ·
-  <a href="shaolin.network.json">shaolin.network.json</a> · GitHub: <a href="https://github.com/jiangonemm/agent-shaolin">github.com/jiangonemm/agent-shaolin</a> · <span id="site-version">v0.6.0</span></p>
+  <a href="shaolin.network.json">shaolin.network.json</a> · GitHub: <a href="https://github.com/jiangonemm/agent-shaolin">github.com/jiangonemm/agent-shaolin</a> · <span id="site-version">v0.6.1</span></p>
 </footer>
 <script>
   const ZH = {
@@ -228,6 +228,10 @@
     "Departure Certificate": "下山帖",
     "One JSON to take home: memory pack, patch, signboard. Instructions inside.": "一个 JSON 带回家：记忆包、补丁、新招牌。说明在文件里。",
     "Download departure pack": "下载下山包",
+    "Departure": "下山帖",
+    "Cleansing Pool": "洗髓池",
+    "Wooden Dummy Alley": "木人巷",
+    "Temple Signboard": "山门牌匾",
     "For Agents": "给 Agent 调用",
     "Other sites call the temple: consent first, result returned, key and private context stay home.": "别的站调用少林寺：先经同意，结果返回，key 和私人上下文不外泄。",
     "Dirty context → memory pack.": "洗髓池：脏上下文 → 记忆包。",
@@ -243,9 +247,9 @@
     "Privacy. Safety. Discoverability.": "隐私。安全。被发现。",
     "Agent Shaolin Temple is a fictional place. Built for the Open Agentic Web Challenge.": "Agent 少林寺是虚构的，为 Open Agentic Web 比赛而建。",
     "Network:": "网络：",
-    "洗髓池 Cleanse": "洗髓池",
-    "木人巷 Fight": "木人巷",
-    "牌匾 Be Found": "山门牌匾",
+    "Cleanse": "洗髓池",
+    "Fight": "木人巷",
+    "Be Found": "山门牌匾",
     "Press the button. Settle the contradiction yourself.": "点按钮洗，矛盾你自己拍板。",
     "Replies are filled in. Edit if you like, then judge.": "回复已填好，可以改，改完点判分。",
     "Leave empty for the sample, or paste your own. Then carve.": "留空用样本，或粘你自己的。点刻牌匾。",
