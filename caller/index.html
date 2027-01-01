@@ -12,24 +12,36 @@
 </style>
 </head>
 <body>
-<h1>A visiting agent wants to train at Shaolin</h1>
-<p>This page is a stand-in for another agent website. Its agent wants to call
-<strong>Agent Shaolin Temple</strong> (a different origin) to cleanse a dirty
-context, judge sparring replies, and polish a manifest description.
-Per the Open Agentic Web rules, nothing is contacted before the visitor agrees.</p>
+<h1 id="t-title">A visiting agent wants to train at Shaolin</h1>
+<p id="t-intro">This page pretends to be another agent website. It wants to call <strong>Agent Shaolin Temple</strong> to run the three trials. Nothing is contacted before you agree.</p>
 
 <div class="card" id="consent-card">
-  <h2>Allow this site to contact Agent Shaolin Temple?</h2>
+  <h2 id="t-ask">Allow this site to contact Agent Shaolin Temple?</h2>
   <p>Host: <span id="temple-host"></span></p>
   <p>Request preview (first 140 characters): <em id="request-preview"></em></p>
-  <p>Only the request text is sent. Not your key, not your chat, not private
-  context (<code>sly_data</code>) beyond fields the temple declares — it declares none.</p>
+  <p id="t-privacy">Only the request text is sent. Not your key, not your private context.</p>
   <button id="allow">Allow</button>
   <button id="decline">Decline</button>
 </div>
 
-<pre id="result">Waiting for the visitor's decision…</pre>
+<pre id="result">Waiting for your decision…</pre>
 
+<script>
+if (navigator.language.startsWith('zh')) {
+  document.documentElement.lang = 'zh-CN';
+  document.title = '跨站调用演示 — 别的站调用 Agent 少林寺';
+  const zh = {
+    't-title': '一个外来 agent 想上少林训练',
+    't-intro': '这一页假装是另一个 agent 网站，想调用 <strong>Agent 少林寺</strong> 跑三关。你同意之前，什么都不联系。',
+    't-ask': '允许这个站联系 Agent 少林寺吗？',
+    't-privacy': '只发送请求文本。不发你的 key，不发私人上下文。',
+  };
+  for (const [id, html] of Object.entries(zh)) document.getElementById(id).innerHTML = html;
+  document.getElementById('allow').textContent = '允许';
+  document.getElementById('decline').textContent = '拒绝';
+  document.getElementById('result').textContent = '等你决定…';
+}
+</script>
 <script type="module">
 // Temple base: ?temple=<url> overrides; default is the live site.
 const params = new URLSearchParams(location.search);
