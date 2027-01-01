@@ -149,6 +149,19 @@ test("an empty cleanse withdraws the earlier wash, so the old pack cannot be tak
   assert.equal(page.departurePack().ok, false, "the assistant path too");
 });
 
+test("an empty cleanse forgets the earlier text", async () => {
+  const { App } = await import("../script.js");
+  const page = App.page;
+  page.detoxContext({ context: "We sell bread. TODO call Kim." });
+  assert.equal(page.detoxContext({ context: "   " }).ok, false);
+  assert.equal(page.contextText, "");
+  page.detoxContext({});                       // the assistant swaps in the sample disciple
+  assert.equal(page.detoxContext({ context: "" }).ok, false);
+  assert.equal(page.contextText, "");
+  assert.equal(page.detoxContext({ context: "We sell bread." }).ok, true, "a new text still washes");
+  assert.equal(page.contextText, "We sell bread.");
+});
+
 test("page and assistant settle a contradiction only with an option that was offered", async () => {
   const { App } = await import("../script.js");
   const page = App.page;
@@ -213,4 +226,11 @@ test("plaque polish: only the exact sample signboard gets temple text", () => {
     assert.ok(!polishDescription(variant).polished.includes("Shaolin"), `variant keeps own words: ${variant}`);
   }
   assert.ok(polishDescription(SAMPLE.weakManifest).polished.includes("Shaolin"), "exact sample still carved");
+});
+
+test("a to-do that holds a password is not carried into the pack", async () => {
+  const { detoxContext } = await import("../core/scrub.js");
+  const r = detoxContext("TODO reset password: correct horse battery by Friday\nTODO call Kim at a@example.com", {});
+  assert.ok(!JSON.stringify(r.memoryPack).includes("horse battery"), "the rest of a spaced password stays out");
+  assert.deepEqual(r.memoryPack.todos, ["TODO call Kim at [REDACTED:email]"], "other scrubbed to-dos are still kept");
 });

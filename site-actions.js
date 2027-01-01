@@ -1,6 +1,6 @@
 // Registers the temple's operations with the agent runtime. Only the names
 // in agent-manifest.json actions.agentTools become website_* model tools.
-import { App } from "./script.js?v=068";
+import { App } from "./script.js?v=069";
 
 class SiteActions {
   static registerActions(actions) {

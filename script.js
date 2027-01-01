@@ -5,6 +5,8 @@ import { runSparring } from "./core/sparring.js";
 import { polishDescription } from "./core/plaque.js";
 import { SAMPLE } from "./samples.js";
 
+let keepBox = false;   // true only while settling a contradiction re-washes the same text
+
 export class App {
   static page = {
     version: 0,
@@ -78,11 +80,21 @@ export class App {
       const text = args.context ?? SAMPLE.dirtyContext;
       if (!String(text).trim()) {
         // Nothing to wash: an earlier wash no longer counts either, so the old pack cannot be taken.
+        // The earlier text is forgotten too: the pool is empty now.
+        this.contextText = "";
         if (this.detox) { this.detox = null; this.seals.cleanse = false; this.version++; render(); }
         return { ok: false, reason: "No context to cleanse. Load the sample disciple or paste context text first." };
       }
       if (String(text) !== this.contextText) this.decisions = {};
       this.contextText = String(text);
+      // The box shows what was just washed: the assistant's own text, or the
+      // sample on an omitted context (the cleanse button passes the box itself).
+      // Settling a contradiction re-washes the same text and leaves the box
+      // alone, and render() never writes into it, so a draft or an emptied
+      // box stays as the visitor left it.
+      if (!keepBox && typeof document !== "undefined") {
+        const ci = document.querySelector("#context-input"); if (ci) ci.value = this.contextText;
+      }
       if (args.decisions) {
         const valid = {};
         for (const c of findContradictions(this.contextText)) {
@@ -106,7 +118,8 @@ export class App {
         return { ok: false, reason: `Choice must be one of: ${target.options.join(" / ")}` };
       }
       this.decisions[args.id] = args.choice;
-      return this.detoxContext({ context: this.contextText });
+      keepBox = true;
+      try { return this.detoxContext({ context: this.contextText }); } finally { keepBox = false; }
     },
 
     sparringTest(args = {}) {
@@ -222,8 +235,6 @@ function render() {
   for (const [key, id] of [["cleanse", "#seal-cleanse"], ["fight", "#seal-fight"], ["beFound", "#seal-befound"]]) {
     $(id)?.classList.toggle("earned", page.seals[key]);
   }
-  const ctx = $("#context-input");
-  if (ctx && document.activeElement !== ctx && page.contextText) ctx.value = page.contextText;
 
   for (const [id, has] of [["#cleanse-out", page.detox], ["#fight-out", page.sparring], ["#plaque-out", page.plaque]]) {
     const out = $(id); if (out && !has) out.innerHTML = "";      // a station with no result shows none (Start clears an earlier run)

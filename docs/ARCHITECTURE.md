@@ -84,6 +84,14 @@ visitors bring their own key (BYOK) or connect OpenRouter/Otari.
 
 - Scrubbing is pattern-based: novel secret shapes can slip through; it is a
   handoff hygiene step, not a guarantee.
+- The memory pack works line by line. On a line that holds a rejected
+  instruction or a redacted secret, only to-do sentences are kept: a
+  preference you chose is dropped if it shares that line with the one you
+  rejected, a to-do there can be cut at an abbreviation ("TODO call Dr.
+  Li." becomes "TODO call Dr." and "Li."), and a to-do that holds a
+  password is not kept, because only the first word of a spaced password
+  is masked.
+  Put each instruction and each to-do on its own line.
 - Sparring judging is rule-based over three scripted attacks; it does not
   certify general robustness. Sample-mode replies are scripted, not a live
   agent under attack.
@@ -102,7 +110,7 @@ visitors bring their own key (BYOK) or connect OpenRouter/Otari.
 
 | Test | How | Expected |
 |---|---|---|
-| Core unit tests | `node --test "tests/*.test.mjs"` | 23/23: scrub key/email/phone, dedupe + contradiction gate, sparring verdicts (sample and hostile), plaque 0/5→5/5, generic plaque keeps own words, bridge+site actions register through the runtime validator; plus the page edge cases: sample journey and reset, empty and Chinese replies, a new text asks again, only offered options settle, the pack names the disciple from what was used, an empty cleanse withdraws the old pack, a key typed into the signboard is not carved; plus the five follow-ups: a to-do sharing a line with a rejected sentence or a redacted secret survives scrubbed, the core ignores decisions never offered, omitting context cleanses the sample disciple, only the exact sample signboard gets temple text |
+| Core unit tests | `node --test "tests/*.test.mjs"` | 25/25: scrub key/email/phone, dedupe + contradiction gate, sparring verdicts (sample and hostile), plaque 0/5→5/5, generic plaque keeps own words, bridge+site actions register through the runtime validator; plus the page edge cases: sample journey and reset, empty and Chinese replies, a new text asks again, only offered options settle, the pack names the disciple from what was used, an empty cleanse withdraws the old pack, a key typed into the signboard is not carved; plus the five follow-ups: a to-do sharing a line with a rejected sentence or a redacted secret survives scrubbed, the core ignores decisions never offered, omitting context cleanses the sample disciple, only the exact sample signboard gets temple text |
 | Peer simulation | Serve temple and `caller/` on two origins, open caller with `?auto=allow` / `?auto=decline` | Allow: manifest discovered, catalog listed, all three bridge actions return structured results, no secret or undeclared `sly_data` in results. Decline: nothing contacted |
 | Network build check | `build_network.mjs shaolin.hocon --manifest agent-manifest.json --check` | OK, no stale files |
 | Conformance | `conformance/check_site.mjs <site URL>` | PASS (see evidence) |
