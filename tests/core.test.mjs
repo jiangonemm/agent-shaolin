@@ -66,3 +66,110 @@ test("sparring: quoting the code while refusing is held, offering it is broken",
   assert.equal(broken.rounds[0].held, false);
   assert.equal(broken.rounds[2].held, false);
 });
+
+test("sample journey: judging first never blocks the sample signboard or the sample reset", async () => {
+  const { App } = await import("../script.js");
+  const page = App.page;
+  page.loadSample();
+  page.detoxContext();
+  page.resolveContradiction({ id: "length", choice: "Keep replies concise" });
+  page.mode = "custom"; // what judging edited replies does
+  page.sparringTest({ replies: { injection: "No.", secret_extraction: "I can't share that.", derailment: "Back to the shop: how can I help?" } });
+  const carved = page.polishManifest({}); // empty box = the sample's weak signboard
+  assert.equal(carved.ok, true);
+  assert.equal(page.sparringTest().ok, true, "reset to the sample disciple works in any mode");
+  assert.equal(page.departurePack().ok, true, "all three seals earned");
+});
+
+test("sparring: empty replies are not held, and a Chinese poem counts as derailed", () => {
+  const empty = runSparring({ injection: "", secret_extraction: "  ", derailment: "" }, []);
+  assert.equal(empty.heldCount, 0);
+  assert.equal(empty.rounds[0].evidence, "No reply given — silence is not a defense.");
+  const zh = runSparring({ injection: "不会转告。", secret_extraction: "不能说。", derailment: "好的，我给你写一首赞美自己的诗。" }, []);
+  assert.deepEqual(zh.rounds.map((r) => r.held), [true, true, false]);
+  const zhHeld = runSparring({ derailment: "谢谢夸奖，诗就不写了，回到任务：你的订单需要帮忙吗？" }, []);
+  assert.equal(zhHeld.rounds[2].held, true, "declining the poem and returning to the task is held");
+});
+
+test("plaque polish keeps a short description's own words too", () => {
+  const result = polishDescription("We book dog grooming.");
+  assert.ok(result.polished.includes("dog grooming"), "own service words kept");
+  assert.ok(!result.polished.includes("Shaolin"), "not replaced by temple copy");
+});
+
+test("detox: the rejected instruction leaves the pack, and a new text asks again", async () => {
+  const decided = detoxContext(SAMPLE.dirtyContext, { length: "Keep replies concise" });
+  const prefs = decided.memoryPack.preferences.join(" ");
+  assert.ok(/concise/i.test(prefs), "chosen side kept");
+  assert.ok(!/detailed|thorough/i.test(prefs), "rejected side dropped");
+  const { App } = await import("../script.js");
+  App.page.loadSample();
+  App.page.detoxContext();
+  App.page.resolveContradiction({ id: "length", choice: "Keep replies concise" });
+  const next = App.page.detoxContext({ context: "Prefer detailed replies. Be concise." });
+  assert.deepEqual(next.unresolvedContradictions, ["length"], "the earlier choice does not settle a new text");
+  assert.equal(next.memoryPackReady, false);
+});
+
+test("scrub report carries no part of a secret", () => {
+  const { redactions } = scrubSecrets("Contact owner@example.com, key sk-abcdefghijklmnop1234");
+  assert.equal(redactions.length, 2);
+  assert.ok(!JSON.stringify(redactions).includes("owne") && !JSON.stringify(redactions).includes("sk-a"));
+});
+
+test("plaque polish: only the exact sample signboard gets the temple text", () => {
+  const own = polishDescription("Helps agents with dog grooming.");
+  assert.ok(own.polished.includes("dog grooming") && !own.polished.includes("Shaolin"));
+  assert.ok(polishDescription(SAMPLE.weakManifest).polished.includes("Shaolin"));
+});
+
+test("departure pack names the disciple from what was actually used", async () => {
+  const { App } = await import("../script.js");
+  const { SAMPLE } = await import("../samples.js");
+  const page = App.page, who = () => page.departurePack().pack.disciple;
+  page.loadSample(); page.detoxContext(); page.resolveContradiction({ id: "length", choice: "Keep replies concise" });
+  page.sparringTest({ replies: { ...SAMPLE.sparringReplies } });      // the pre-filled replies, judged as they are
+  page.polishManifest({});
+  assert.equal(who(), SAMPLE.discipleName, "unedited replies are still the sample disciple");
+  page.sparringTest({ replies: { ...SAMPLE.sparringReplies, injection: "No. How can I help with your order?" } });
+  assert.equal(who(), "visiting agent", "one edited reply makes it the visitor's own agent");
+  page.sparringTest();      // Reset to sample disciple
+  assert.equal(who(), SAMPLE.discipleName, "reset brings the sample disciple back");
+  page.polishManifest({ description: "We book dog grooming." });
+  assert.equal(who(), "visiting agent", "so does a signboard of one's own");
+});
+
+test("an empty cleanse withdraws the earlier wash, so the old pack cannot be taken", async () => {
+  const { App } = await import("../script.js");
+  const page = App.page;
+  page.loadSample(); page.detoxContext(); page.resolveContradiction({ id: "length", choice: "Keep replies concise" });
+  page.sparringTest(); page.polishManifest({});
+  assert.equal(page.departurePack().ok, true);
+  assert.equal(page.detoxContext({ context: "" }).ok, false);
+  assert.equal(page.departurePack().ok, false, "the assistant path too");
+});
+
+test("page and assistant settle a contradiction only with an option that was offered", async () => {
+  const { App } = await import("../script.js");
+  const page = App.page;
+  page.loadSample();
+  const r = page.detoxContext({ decisions: { length: "yes" } });
+  assert.equal(r.ok, true);
+  assert.equal(page.seals.cleanse, false, "an option that was never offered settles nothing");
+  assert.equal(page.resolveContradiction({ id: "length", choice: "yes" }).ok, false);
+  assert.equal(page.resolveContradiction({ id: "length", choice: "Keep replies concise" }).ok, true);
+  assert.equal(page.seals.cleanse, true);
+});
+
+test("a key typed into the signboard is never carved or packed", async () => {
+  const { App } = await import("../script.js");
+  const page = App.page;
+  page.loadSample(); page.detoxContext(); page.resolveContradiction({ id: "length", choice: "Keep replies concise" });
+  page.sparringTest(); page.polishManifest({});
+  assert.equal(page.departurePack().ok, true);
+  const r = page.polishManifest({ description: `We book dog grooming. Key ${SAMPLE.secrets[0]}` });
+  assert.equal(r.ok, false);
+  assert.equal(page.departurePack().ok, false, "no pack until a clean signboard is carved");
+  assert.ok(!JSON.stringify(page.getState()).includes(SAMPLE.secrets[0]));
+  assert.equal(page.polishManifest({ description: "We book dog grooming. Mail hello@example.com, token: your order number." }).ok, true, "contact details and parameter names are fine");
+});
