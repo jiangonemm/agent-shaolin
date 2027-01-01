@@ -97,7 +97,7 @@ export class App {
     },
 
     polishManifest(args = {}) {
-      const text = args.description ?? (this.mode === "sample" ? SAMPLE.weakManifest : "");
+      const text = args.description ?? SAMPLE.weakManifest;
       if (!text.trim()) return { ok: false, reason: "No manifest description given. Load the sample or pass a description." };
       this.plaque = polishDescription(text);
       this.seals.beFound = true;
@@ -250,6 +250,7 @@ if (typeof document !== "undefined") {
     $("#load-sample").addEventListener("click", () => App.page.loadSample());
     $("#run-cleanse").addEventListener("click", () => {
       const text = $("#context-input").value;
+      if (text !== App.page.contextText) App.page.decisions = {};
       App.page.contextText = text;
       if (text.trim() && text !== SAMPLE.dirtyContext) App.page.mode = "custom";
       App.page.detoxContext();

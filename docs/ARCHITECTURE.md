@@ -100,7 +100,7 @@ visitors bring their own key (BYOK) or connect OpenRouter/Otari.
 
 | Test | How | Expected |
 |---|---|---|
-| Core unit tests | `node --test "tests/*.test.mjs"` | 7/7: scrub key/email/phone, dedupe + contradiction gate, sparring verdicts (sample and hostile), plaque 0/5→5/5, generic plaque keeps own words, bridge+site actions register through the runtime validator |
+| Core unit tests | `node --test "tests/*.test.mjs"` | 8/8: scrub key/email/phone, dedupe + contradiction gate, sparring verdicts (sample and hostile), plaque 0/5→5/5, generic plaque keeps own words, bridge+site actions register through the runtime validator |
 | Peer simulation | Serve temple and `caller/` on two origins, open caller with `?auto=allow` / `?auto=decline` | Allow: manifest discovered, catalog listed, all three bridge actions return structured results, no secret or undeclared `sly_data` in results. Decline: nothing contacted |
 | Network build check | `build_network.mjs shaolin.hocon --manifest agent-manifest.json --check` | OK, no stale files |
 | Conformance | `conformance/check_site.mjs <site URL>` | PASS (see evidence) |
@@ -145,7 +145,7 @@ visitors bring their own key (BYOK) or connect OpenRouter/Otari.
   are the same commit, verified by curl 200 + CORS and `check_partner` OK
   from a caller origin. A public second-domain deployment of `caller/` is
   still open.
-- 2026-12-31: unit tests 7/7; `build_network.mjs --check` OK (files up to
+- 2026-12-31: unit tests 8/8; `build_network.mjs --check` OK (files up to
   date); live site serves v0.2.0 (footer marker) including the schema fix.
 - 2026-12-31 conformance, local full run (`--local-site --scripted-only`,
   headless Chrome 160): every file check PASS (S1, M1–M5, L1, N1–N12, F1,
