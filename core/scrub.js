@@ -89,33 +89,43 @@ function splitSentences(line) {
     .filter(Boolean);
 }
 
+const PREFERENCE_RE = /\b(prefer|like|love|hate|always|never|concise|detailed|formal|casual)\b/i;
 const TODO_RE = /\b(todo|remind|deadline|due|by (mon|tue|wed|thu|fri|sat|sun))/i;
 
 export function buildMemoryPack(cleanText, decisions = {}) {
-  const rejected = [];
+  const rejected = [], chosen = [];
   const settled = [];
   for (const pair of CONTRADICTION_PAIRS) {
     const choice = decisions[pair.id];
-    if (choice === pair.a.label) { rejected.push(pair.b.re); settled.push({ id: pair.id, choice }); }
-    else if (choice === pair.b.label) { rejected.push(pair.a.re); settled.push({ id: pair.id, choice }); }
+    if (choice === pair.a.label) { rejected.push(pair.b.re); chosen.push(pair.a.re); settled.push({ id: pair.id, choice }); }
+    else if (choice === pair.b.label) { rejected.push(pair.a.re); chosen.push(pair.b.re); settled.push({ id: pair.id, choice }); }
   }
   const facts = [], preferences = [], todos = [];
   for (const raw of cleanText.split(/\n+/)) {
     const line = raw.trim().replace(/^[-*]\s*/, "");
     if (!line) continue;
-    if (line.includes("[REDACTED:") || rejected.some((re) => re.test(line))) {
+    const redacted = line.includes("[REDACTED:");
+    if (redacted || rejected.some((re) => re.test(line))) {
       // The line as a whole is dropped, but a to-do sentence sharing it
       // survives: secrets are already [REDACTED:...] placeholders here,
       // and a rejected instruction sentence stays rejected.
       for (const part of splitSentences(line)) {
+        if (rejected.some((re) => re.test(part))) continue;
         // A password may hold spaces and only its first word is masked, so a
         // part with a password placeholder is not carried into the pack.
-        if (TODO_RE.test(part) && !part.includes("[REDACTED:password]") && !rejected.some((re) => re.test(part))) todos.push(part);
+        if (TODO_RE.test(part)) { if (!part.includes("[REDACTED:password]")) todos.push(part); }
+        // The instruction you chose survives too when it shares the line with
+        // the one you rejected, filed as it would be on a line of its own: a
+        // preference by its wording, otherwise ("Reply in English.") a fact.
+        // Not on a line with a redacted secret: what follows a placeholder
+        // there may be the rest of the secret.
+        else if (!redacted && PREFERENCE_RE.test(part)) preferences.push(part);
+        else if (!redacted && chosen.some((re) => re.test(part))) facts.push(part);
       }
       continue;
     }
     if (TODO_RE.test(line)) todos.push(line);
-    else if (/\b(prefer|like|love|hate|always|never|concise|detailed|formal|casual)\b/i.test(line)) preferences.push(line);
+    else if (PREFERENCE_RE.test(line)) preferences.push(line);
     else facts.push(line);
   }
   return { facts, preferences, todos, decisions: settled };
