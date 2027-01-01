@@ -114,3 +114,10 @@ general robustness.
 
 - Otari account email: <JIANG to fill>
 - Problem faced: Free hackathon credits were limited to the first 100 registrants; registering later left a $0.00 balance with requests refused, so we could not test with hosted Otari and used the free OpenRouter model instead. A small starter credit for all registrants would help late joiners.
+
+## Submission record
+
+- Submitted 2027-01-01 to Open Agentic Web Challenge: https://devpost.com/software/agent-shaolin-temple
+- Demo video (public, burned + SRT subtitles): https://youtu.be/_xxwY_5nKjU
+- Devpost form had no Otari email/feedback fields; feedback not submitted.
+- Editable until 2027-01-11 16:00 UTC.
