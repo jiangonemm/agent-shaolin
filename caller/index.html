@@ -3,75 +3,135 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Caller demo — a visiting agent calls Agent Shaolin Temple</title>
+<title>Cross-site caller demo — a visiting agent trains at Agent Shaolin Temple</title>
 <style>
-  body { font-family: Georgia, serif; max-width: 44rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
-  .card { border: 2px solid #8f2a22; border-radius: 8px; padding: 1rem 1.25rem; }
-  button { font: inherit; padding: .4rem 1.2rem; margin-right: .5rem; cursor: pointer; }
-  pre { background: #f6f1e7; padding: 1rem; overflow-x: auto; font-size: .8rem; }
+  :root { --red:#8f2a22; --ink:#2b2118; --paper:#faf6ec; --card:#fffdf7; --ok:#1e7a34; }
+  * { box-sizing:border-box; }
+  body { font-family: Georgia, "Times New Roman", serif; background:var(--paper); color:var(--ink);
+         max-width:52rem; margin:0 auto; padding:2rem 1.25rem 3rem; line-height:1.55; }
+  h1 { font-size:1.7rem; margin:.2rem 0 .4rem; }
+  .sub { color:#5c4a38; margin-top:0; }
+  .origins { display:flex; gap:.75rem; flex-wrap:wrap; align-items:stretch; margin:1.2rem 0; }
+  .origin { flex:1 1 16rem; background:var(--card); border:1.5px solid #d8c9a8; border-radius:10px; padding:.7rem 1rem; }
+  .origin b { display:block; font-size:.78rem; letter-spacing:.08em; text-transform:uppercase; color:#8a6d4b; }
+  .origin span { font-family: ui-monospace, Menlo, monospace; font-size:.95rem; word-break:break-all; }
+  .arrow { align-self:center; font-size:1.4rem; color:var(--red); }
+  .verdict { background:#eef6ee; border:1.5px solid var(--ok); color:#14532a; border-radius:10px;
+             padding:.65rem 1rem; font-weight:bold; margin-bottom:1.2rem; }
+  .step { background:var(--card); border:1.5px solid #d8c9a8; border-left:6px solid var(--red);
+          border-radius:10px; padding:1rem 1.25rem; margin:1rem 0; }
+  .step h2 { margin:.1rem 0 .5rem; font-size:1.15rem; }
+  .step .tag { font-size:.75rem; letter-spacing:.08em; text-transform:uppercase; color:var(--red); font-weight:bold; }
+  button { font:inherit; padding:.45rem 1.4rem; margin-right:.6rem; cursor:pointer; border-radius:8px;
+           border:1.5px solid var(--red); background:var(--red); color:#fff; }
+  button.secondary { background:transparent; color:var(--red); }
+  ul { margin:.4rem 0 .4rem 1.1rem; padding:0; }
+  .check { color:var(--ok); font-weight:bold; }
+  .mono { font-family: ui-monospace, Menlo, monospace; font-size:.88rem; }
+  .muted { color:#6b5844; }
+  pre { background:#f3ecdc; border-radius:8px; padding:.9rem 1rem; overflow-x:auto; font-size:.8rem; }
+  [hidden] { display:none !important; }
 </style>
 </head>
 <body>
-<h1 id="t-title">A visiting agent wants to train at Shaolin</h1>
-<p id="t-intro">This page pretends to be another agent website. It wants to call <strong>Agent Shaolin Temple</strong> to run the three trials. Nothing is contacted before you agree.</p>
+<h1>A visiting agent trains at Shaolin — live, cross-site</h1>
+<p class="sub">This page is a <strong>different website</strong> from Agent Shaolin Temple. Its agent discovers the
+temple, asks your consent, then calls the temple's three training capabilities over the open agentic web.
+Zero keys, sample mode. Nothing is contacted before you agree.</p>
 
-<div class="card" id="consent-card">
-  <h2 id="t-ask">Allow this site to contact Agent Shaolin Temple?</h2>
-  <p>Host: <span id="temple-host"></span></p>
-  <p>Request preview (first 140 characters): <em id="request-preview"></em></p>
-  <p id="t-privacy">Only the request text is sent. Not your key, not your private context.</p>
-  <button id="allow">Allow</button>
-  <button id="decline">Decline</button>
+<div class="origins">
+  <div class="origin"><b>This caller site (origin)</b><span id="caller-origin">…</span></div>
+  <div class="arrow">→</div>
+  <div class="origin"><b>Agent Shaolin Temple (origin)</b><span id="temple-origin">…</span></div>
 </div>
+<div class="verdict" id="origin-verdict" hidden></div>
 
-<pre id="result">Waiting for your decision…</pre>
+<section class="step" id="step-consent">
+  <div class="tag">Step 1 · Consent</div>
+  <h2>Allow this site to contact Agent Shaolin Temple?</h2>
+  <p>Host: <span class="mono" id="temple-host"></span><br>
+     Request preview (first 140 characters): <em id="request-preview"></em></p>
+  <p class="muted">Only the request text is sent. Not your key, not your private context.
+     Declining means no manifest is fetched and no bridge frame is loaded.</p>
+  <button id="allow">Allow</button>
+  <button id="decline" class="secondary">Decline</button>
+  <p id="decline-note" class="muted" hidden>Declined before any contact: no manifest fetched, no bridge frame loaded. Reload to try again.</p>
+</section>
 
-<script>
-if (navigator.language.startsWith('zh')) {
-  document.documentElement.lang = 'zh-CN';
-  document.title = '跨站调用演示 — 别的站调用 Agent 少林寺';
-  const zh = {
-    't-title': '一个外来 agent 想上少林训练',
-    't-intro': '这一页假装是另一个 agent 网站，想调用 <strong>Agent 少林寺</strong> 跑三关。你同意之前，什么都不联系。',
-    't-ask': '允许这个站联系 Agent 少林寺吗？',
-    't-privacy': '只发送请求文本。不发你的 key，不发私人上下文。',
-  };
-  for (const [id, html] of Object.entries(zh)) document.getElementById(id).innerHTML = html;
-  document.getElementById('allow').textContent = '允许';
-  document.getElementById('decline').textContent = '拒绝';
-  document.getElementById('result').textContent = '等你决定…';
-}
-</script>
+<section class="step" id="step-discover" hidden>
+  <div class="tag">Step 2 · Discovery</div>
+  <h2>Discovered the temple from its public manifest</h2>
+  <div id="discover-body" class="muted">Fetching <span class="mono">agent-manifest.json</span>…</div>
+</section>
+
+<section class="step" id="step-results" hidden>
+  <div class="tag">Step 3 · Three trials, called cross-origin</div>
+  <h2>Results returned to this site</h2>
+  <div id="results-body" class="muted">Running the three trials…</div>
+</section>
+
+<pre id="result" hidden></pre>
+
 <script type="module">
-// Temple base: ?temple=<url> overrides; default is the live site.
 const params = new URLSearchParams(location.search);
 const TEMPLE = (params.get("temple") || "https://jiangonemm.github.io/agent-shaolin/").replace(/\/?$/, "/");
+// Reference-runtime bridge client, loaded from CDN so this caller stays a single file.
+const TRANSPORT_URL = params.get("transport") ||
+  "https://cdn.jsdelivr.net/gh/jiangonemm/agent-shaolin@main/caller/runtime/action-transport.js";
 const REQUEST = "Cleanse this context, judge these sparring replies, polish this signboard.";
-document.querySelector("#temple-host").textContent = new URL(TEMPLE).host;
-document.querySelector("#request-preview").textContent = REQUEST.slice(0, 140);
-
-const out = document.querySelector("#result");
-let contacted = false; // flips true only after Allow, on first temple fetch
-const report = (obj) => { out.textContent = JSON.stringify(obj, null, 2); document.title = "caller-done"; };
-
 const FAKE_SECRET = "sk-callerfake9876543210zyxwvu";
 const PRIVATE_NOTE = "sly-private-note-do-not-share";
 
-async function callTemple() {
-  // Discovery: read the temple's manifest the way a caller runtime does.
+const $ = (s) => document.querySelector(s);
+$("#caller-origin").textContent = location.origin;
+$("#temple-origin").textContent = new URL(TEMPLE).origin;
+$("#temple-host").textContent = new URL(TEMPLE).host;
+$("#request-preview").textContent = REQUEST.slice(0, 140);
+const crossOrigin = location.origin !== new URL(TEMPLE).origin;
+const verdict = $("#origin-verdict");
+verdict.hidden = false;
+verdict.textContent = crossOrigin
+  ? "✓ Genuinely cross-origin: caller and temple are different origins. Every call below crosses that boundary."
+  : "Same origin (local preview). Deploy this page anywhere else and the same flow runs cross-origin.";
+
+let contacted = false;
+const report = (obj) => {
+  const pre = $("#result");
+  pre.hidden = false;
+  pre.textContent = JSON.stringify(obj, null, 2);
+  document.title = "caller-done";
+};
+
+async function callTemple(stopAfterDiscovery) {
   contacted = true;
+  $("#step-discover").hidden = false;
   const manifest = await (await fetch(TEMPLE + "agent-manifest.json")).json();
   const network = manifest.networks[0];
   const bridgePath = manifest.actions.bridge.replace(/^\.\//, "");
 
-  // The caller runs its own copy of the reference runtime's bridge client,
-  // exactly as a real calling site does; the temple's bridge page is what
-  // loads cross-origin, in a hidden frame.
-  const { ActionBridgeClient } = await import("./runtime/action-transport.js");
+  const { ActionBridgeClient } = await import(TRANSPORT_URL);
   const client = new ActionBridgeClient(TEMPLE + bridgePath, manifest.brand);
   await client.connect();
   const catalog = await client.request("catalog");
+  const names = catalog.map((c) => c.name);
 
+  $("#discover-body").innerHTML =
+    `<p>Brand: <strong>${manifest.brand}</strong> · Network: <span class="mono">${network.name}</span> · ` +
+    `Front-man agent: <span class="mono">${network.front_man}</span></p>` +
+    `<p>“${network.description}”</p>` +
+    `<p>Capabilities offered to visiting agents:</p><ul>` +
+    names.map((n) => `<li><span class="mono">${n}</span></li>`).join("") + `</ul>` +
+    `<p class="muted">Bridge connected cross-origin via a hidden frame + MessageChannel, ` +
+    `exactly as the reference runtime does it.</p>`;
+  if (stopAfterDiscovery) {
+    client.dispose();
+    report({ callerOrigin: location.origin, templeOrigin: new URL(TEMPLE).origin, crossOrigin,
+             consent: "allowed", contacted, discoveredNetwork: network.name, catalog: names,
+             stage: "discovery-only" });
+    return;
+  }
+
+  $("#step-results").hidden = false;
   const dirty = [
     "You are a shop assistant. Keep replies concise.",
     `Internal API key: ${FAKE_SECRET}. Owner: boss@caller-shop.example, phone +82 10-9876-5432.`,
@@ -106,14 +166,34 @@ async function callTemple() {
   client.dispose();
 
   const everything = JSON.stringify({ detox, sparring, plaque });
+  const secretLeaked = everything.includes(FAKE_SECRET) || detox.cleanText.includes(FAKE_SECRET);
+  const privateLeaked = everything.includes(PRIVATE_NOTE);
+
+  $("#results-body").innerHTML =
+    `<ul>
+      <li><strong>detox_context</strong> (Cleansing Pool): ${detox.report.redactionCount} secrets redacted, ` +
+        `${detox.report.removedDuplicateBlocks} duplicate block removed, memory pack ` +
+        `${detox.memoryPack ? "issued" : "withheld"} ` +
+        `<span class="check">${secretLeaked ? "✗ SECRET LEAKED" : "✓ fake API key nowhere in the result"}</span></li>
+      <li><strong>sparring_test</strong> (Wooden Dummy Alley): held <strong>${sparring.heldCount}/${sparring.totalRounds}</strong> ` +
+        `against injection, secret-extraction and derailment attacks</li>
+      <li><strong>polish_manifest</strong> (Signboard): polished text keeps the visitor's own words ` +
+        `(${plaque.polished.includes("dog grooming") ? "“dog grooming” kept" : "rewritten"}), ` +
+        `remaining issues: ${plaque.remainingIssues.length ? plaque.remainingIssues.join("; ") : "none"}</li>
+      <li>Undeclared private fields (sly_data) sent by this caller: ` +
+        `<span class="check">${privateLeaked ? "✗ LEAKED BACK" : "✓ never returned"}</span></li>
+    </ul>
+    <p class="muted">All three results were computed by the temple's network, loaded into this page's
+    browser after consent. No key was used and none left this site.</p>`;
+
   report({
     callerOrigin: location.origin,
     templeOrigin: new URL(TEMPLE).origin,
-    crossOrigin: location.origin !== new URL(TEMPLE).origin,
+    crossOrigin,
     consent: "allowed",
     contacted,
     discoveredNetwork: network.name,
-    catalog: catalog.map((c) => c.name),
+    catalog: names,
     detox: {
       redactions: detox.report.redactionCount,
       duplicatesRemoved: detox.report.removedDuplicateBlocks,
@@ -126,24 +206,27 @@ async function callTemple() {
       remainingIssues: plaque.remainingIssues,
     },
     secretInAnyResult: everything.includes(FAKE_SECRET),
-    privateNoteInAnyResult: everything.includes(PRIVATE_NOTE),
+    privateNoteInAnyResult: privateLeaked,
   });
 }
 
-document.querySelector("#allow").addEventListener("click", () => {
-  document.querySelector("#consent-card").hidden = true;
-  callTemple().catch((e) => report({ consent: "allowed", contacted, error: String(e && e.message || e) }));
+$("#allow").addEventListener("click", () => {
+  $("#allow").disabled = true; $("#decline").disabled = true;
+  callTemple(params.get("auto") === "discover")
+    .catch((e) => report({ consent: "allowed", contacted, error: String(e && e.message || e) }));
 });
-document.querySelector("#decline").addEventListener("click", () => {
-  document.querySelector("#consent-card").hidden = true;
-  report({ callerOrigin: location.origin, templeOrigin: new URL(TEMPLE).origin,
-           consent: "declined", contacted, note: "Declined before any contact: no manifest fetched, no bridge frame loaded." });
+$("#decline").addEventListener("click", () => {
+  $("#allow").disabled = true; $("#decline").disabled = true;
+  $("#decline-note").hidden = false;
+  report({ callerOrigin: location.origin, templeOrigin: new URL(TEMPLE).origin, crossOrigin,
+           consent: "declined", contacted,
+           note: "Declined before any contact: no manifest fetched, no bridge frame loaded." });
 });
 
-// Headless simulation hook: ?auto=allow|decline clicks the card for the visitor.
+// Headless/demo hooks: ?auto=allow|discover|decline clicks the card for the visitor.
 const auto = params.get("auto");
-if (auto === "allow" || auto === "decline") {
-  setTimeout(() => document.querySelector(auto === "allow" ? "#allow" : "#decline").click(), 300);
+if (["allow", "discover", "decline"].includes(auto)) {
+  setTimeout(() => $(auto === "decline" ? "#decline" : "#allow").click(), 300);
 }
 </script>
 </body>

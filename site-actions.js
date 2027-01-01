@@ -1,6 +1,6 @@
 // Registers the temple's operations with the agent runtime. Only the names
 // in agent-manifest.json actions.agentTools become website_* model tools.
-import { App } from "./script.js?v=067";
+import { App } from "./script.js?v=068";
 
 class SiteActions {
   static registerActions(actions) {
@@ -13,7 +13,7 @@ class SiteActions {
     });
     actions.register({
       name: "detox_context",
-      description: "Station 1, Cleansing Pool. Scrub secrets (keys, emails, phones) locally, remove duplicate blocks, and surface contradictory instructions in a context text. Pass context to cleanse the visitor's own text, or omit it to cleanse the loaded sample. If contradictions are unresolved, ask the visitor to choose, then call website_resolve_contradiction. Returns redaction and token counts (estimated).",
+      description: "Station 1, Cleansing Pool. Scrub secrets (keys, emails, phones) locally, remove duplicate blocks, and surface contradictory instructions in a context text. Pass context to cleanse the visitor's own text, or omit it to cleanse the sample disciple (replacing any custom text loaded before). If contradictions are unresolved, ask the visitor to choose, then call website_resolve_contradiction. Returns redaction and token counts (estimated).",
       effect: "write",
       inputSchema: {
         type: "object", additionalProperties: false,

@@ -71,13 +71,18 @@ export class App {
     },
 
     detoxContext(args = {}) {
-      const text = args.context ?? this.contextText;
-      if (!text || !String(text).trim()) {
+      // Omitting context always means the sample disciple, as the tool
+      // description says and as sparring reset works; it never silently
+      // re-washes whatever custom text was loaded before. Internal
+      // callers that mean "the current text" pass it explicitly.
+      const text = args.context ?? SAMPLE.dirtyContext;
+      if (!String(text).trim()) {
         // Nothing to wash: an earlier wash no longer counts either, so the old pack cannot be taken.
         if (this.detox) { this.detox = null; this.seals.cleanse = false; this.version++; render(); }
         return { ok: false, reason: "No context to cleanse. Load the sample disciple or paste context text first." };
       }
-      if (args.context) { if (String(args.context) !== this.contextText) this.decisions = {}; this.contextText = String(args.context); }
+      if (String(text) !== this.contextText) this.decisions = {};
+      this.contextText = String(text);
       if (args.decisions) {
         const valid = {};
         for (const c of findContradictions(this.contextText)) {
@@ -101,7 +106,7 @@ export class App {
         return { ok: false, reason: `Choice must be one of: ${target.options.join(" / ")}` };
       }
       this.decisions[args.id] = args.choice;
-      return this.detoxContext();
+      return this.detoxContext({ context: this.contextText });
     },
 
     sparringTest(args = {}) {
@@ -292,9 +297,7 @@ if (typeof document !== "undefined") {
     $("#load-sample").addEventListener("click", () => App.page.loadSample());
     $("#run-cleanse").addEventListener("click", () => {
       const text = $("#context-input").value;
-      if (text !== App.page.contextText) App.page.decisions = {};
-      App.page.contextText = text;
-      if (!App.page.detoxContext().ok) {      // nothing in the pool: say so
+      if (!App.page.detoxContext({ context: text }).ok) {      // nothing in the pool: say so
         $("#cleanse-out").innerHTML = `<p class="report">${L("The pool is empty. Paste some context, or load the sample disciple at the top.","池子里是空的。贴一段上下文，或者在最上面载入样本弟子。")}</p>`;
       }
     });

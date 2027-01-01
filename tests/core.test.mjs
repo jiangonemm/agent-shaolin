@@ -173,3 +173,44 @@ test("a key typed into the signboard is never carved or packed", async () => {
   assert.ok(!JSON.stringify(page.getState()).includes(SAMPLE.secrets[0]));
   assert.equal(page.polishManifest({ description: "We book dog grooming. Mail hello@example.com, token: your order number." }).ok, true, "contact details and parameter names are fine");
 });
+
+test("detox: a to-do sharing a line with a rejected sentence survives", () => {
+  const text = "Always keep replies concise.\nPrefer detailed replies. TODO call Kim by Friday.";
+  const r = detoxContext(text, { length: "Keep replies concise" });
+  assert.ok(r.memoryPack.todos.some((t) => t.includes("call Kim")), "to-do kept");
+  assert.ok(!JSON.stringify(r.memoryPack).includes("detailed"), "rejected sentence still dropped");
+});
+
+test("detox core: a decision that was never offered settles nothing", () => {
+  const bogus = detoxContext(SAMPLE.dirtyContext, { length: "yes" });
+  assert.deepEqual(bogus.unresolved, ["length"]);
+  assert.equal(bogus.memoryPack, null);
+  const stray = detoxContext("The shop opens at 9am.", { length: "Keep replies concise" });
+  assert.deepEqual(stray.memoryPack.decisions, [], "no contradiction, no recorded decision");
+});
+
+test("detox: a to-do on a line with a redacted secret survives, scrubbed", () => {
+  const text = "API key sk-abcdefghijklmnop1234. TODO rotate the key by Friday.\nTODO email owner@example.com about the deadline.";
+  const r = detoxContext(text);
+  assert.ok(r.memoryPack.todos.some((t) => t.includes("rotate the key")), "to-do kept");
+  assert.ok(r.memoryPack.todos.some((t) => t.includes("[REDACTED:email]")), "kept scrubbed");
+  assert.ok(!JSON.stringify(r.memoryPack).includes("sk-abcdefghij"), "secret never in pack");
+  assert.ok(!JSON.stringify(r.memoryPack).includes("owner@example.com"), "email never in pack");
+});
+
+test("assistant: omitting context cleanses the sample, not the last custom text", async () => {
+  const { App } = await import("../script.js");
+  const page = App.page;
+  page.detoxContext({ context: "The shop opens at 9am." });
+  const r = page.detoxContext();
+  assert.equal(r.ok, true);
+  assert.equal(page.contextText, SAMPLE.dirtyContext, "sample loaded");
+  assert.deepEqual(r.unresolvedContradictions, ["length"], "sample contradiction, not the custom text");
+});
+
+test("plaque polish: only the exact sample signboard gets temple text", () => {
+  for (const variant of ["helps agents with stuff and things.", "Helps agents with stuff and things", "HELPS AGENTS WITH STUFF AND THINGS."]) {
+    assert.ok(!polishDescription(variant).polished.includes("Shaolin"), `variant keeps own words: ${variant}`);
+  }
+  assert.ok(polishDescription(SAMPLE.weakManifest).polished.includes("Shaolin"), "exact sample still carved");
+});

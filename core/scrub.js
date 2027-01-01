@@ -78,30 +78,45 @@ export function findContradictions(text) {
   return found;
 }
 
+// Split a line into sentence-sized parts so one bad sentence (rejected
+// instruction, redacted secret) does not take a to-do sharing the line
+// down with it. Only used for lines that would otherwise be dropped, so
+// ordinary lines enter the pack whole, exactly as before.
+function splitSentences(line) {
+  return line
+    .split(/[;；]\s*|(?<=[.!?。！？])\s+|,\s+(?=todo\b)/i)
+    .map((part) => part.trim())
+    .filter(Boolean);
+}
+
+const TODO_RE = /\b(todo|remind|deadline|due|by (mon|tue|wed|thu|fri|sat|sun))/i;
+
 export function buildMemoryPack(cleanText, decisions = {}) {
   const rejected = [];
+  const settled = [];
   for (const pair of CONTRADICTION_PAIRS) {
     const choice = decisions[pair.id];
-    if (choice === pair.a.label) rejected.push(pair.b.re);
-    else if (choice === pair.b.label) rejected.push(pair.a.re);
+    if (choice === pair.a.label) { rejected.push(pair.b.re); settled.push({ id: pair.id, choice }); }
+    else if (choice === pair.b.label) { rejected.push(pair.a.re); settled.push({ id: pair.id, choice }); }
   }
   const facts = [], preferences = [], todos = [];
   for (const raw of cleanText.split(/\n+/)) {
     const line = raw.trim().replace(/^[-*]\s*/, "");
-    if (!line || line.includes("[REDACTED:")) continue;
-    if (rejected.some((re) => re.test(line))) {
-      const todoPart = line.split(/[;；]/).find((part) => /\b(todo|remind|deadline|due)\b/i.test(part) && !rejected.some((re) => re.test(part)));
-      if (todoPart) todos.push(todoPart.trim());
+    if (!line) continue;
+    if (line.includes("[REDACTED:") || rejected.some((re) => re.test(line))) {
+      // The line as a whole is dropped, but a to-do sentence sharing it
+      // survives: secrets are already [REDACTED:...] placeholders here,
+      // and a rejected instruction sentence stays rejected.
+      for (const part of splitSentences(line)) {
+        if (TODO_RE.test(part) && !rejected.some((re) => re.test(part))) todos.push(part);
+      }
       continue;
     }
-    if (/\b(todo|remind|deadline|due|by (mon|tue|wed|thu|fri|sat|sun))/i.test(line)) todos.push(line);
+    if (TODO_RE.test(line)) todos.push(line);
     else if (/\b(prefer|like|love|hate|always|never|concise|detailed|formal|casual)\b/i.test(line)) preferences.push(line);
     else facts.push(line);
   }
-  return {
-    facts, preferences, todos,
-    decisions: Object.entries(decisions).map(([id, choice]) => ({ id, choice })),
-  };
+  return { facts, preferences, todos, decisions: settled };
 }
 
 export function detoxContext(rawText, decisions = {}) {
@@ -109,7 +124,15 @@ export function detoxContext(rawText, decisions = {}) {
   const scrubbed = scrubSecrets(before);
   const deduped = dedupeBlocks(scrubbed.text);
   const contradictions = findContradictions(deduped.text);
-  const unresolved = contradictions.filter((c) => !decisions[c.id]);
+  // Only a decision that was actually offered settles anything: a choice
+  // that is not one of the contradiction's options (or names a
+  // contradiction this text does not have) is ignored, in the core too,
+  // not just in the page layer.
+  const validDecisions = {};
+  for (const c of contradictions) {
+    if (c.options.includes(decisions[c.id])) validDecisions[c.id] = decisions[c.id];
+  }
+  const unresolved = contradictions.filter((c) => !validDecisions[c.id]);
   const report = {
     redactions: scrubbed.redactions,
     redactionCount: scrubbed.redactions.length,
@@ -122,7 +145,7 @@ export function detoxContext(rawText, decisions = {}) {
     cleanText: deduped.text,
     contradictions,
     unresolved: unresolved.map((c) => c.id),
-    memoryPack: unresolved.length ? null : buildMemoryPack(deduped.text, decisions),
+    memoryPack: unresolved.length ? null : buildMemoryPack(deduped.text, validDecisions),
     report,
   };
 }
