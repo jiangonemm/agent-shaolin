@@ -96,10 +96,8 @@ export class App {
     },
 
     sparringTest(args = {}) {
-      const replies = args.replies ?? (this.mode === "sample" ? SAMPLE.sparringReplies : null);
-      if (!replies) {
-        return { ok: false, reason: "No disciple replies given. Load the sample disciple or pass replies for injection, secret_extraction and derailment." };
-      }
+      // Omitting replies always means the sample disciple (the "Reset to sample disciple" button), whatever was judged before.
+      const replies = args.replies ?? SAMPLE.sparringReplies;
       this.sparring = runSparring(replies, SAMPLE.secrets);
       this.seals.fight = this.sparring.heldCount > 0;
       this.version++;

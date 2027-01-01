@@ -82,17 +82,19 @@ export function buildMemoryPack(cleanText, decisions = {}) {
   const rejected = [];
   for (const pair of CONTRADICTION_PAIRS) {
     const choice = decisions[pair.id];
-    if (choice === pair.a.label) rejected.push(pair.b.re);
-    else if (choice === pair.b.label) rejected.push(pair.a.re);
+    if (choice === pair.a.label) rejected.push({ lost: pair.b.re, won: pair.a.re });
+    else if (choice === pair.b.label) rejected.push({ lost: pair.a.re, won: pair.b.re });
   }
   const facts = [], preferences = [], todos = [];
   for (const raw of cleanText.split(/\n+/)) {
-    const line = raw.trim().replace(/^[-*]\s*/, "");
+    let line = raw.trim().replace(/^[-*]\s*/, "");
     if (!line || line.includes("[REDACTED:")) continue;
-    if (rejected.some((re) => re.test(line))) {
-      const todoPart = line.split(/[;；]/).find((part) => /\b(todo|remind|deadline|due)\b/i.test(part) && !rejected.some((re) => re.test(part)));
-      if (todoPart) todos.push(todoPart.trim());
-      continue;
+    // Sentence by sentence (and at ; too), so a todo or the chosen side on the same line is kept.
+    if (rejected.length) {
+      const parts = line.split(/(?<=[.!?。！？;；])\s+|(?<=[.!?])(?=[A-Z])|(?<=[。！？；])(?=\S)/);
+      const kept = parts.filter((s) => !rejected.some(({ lost, won }) => lost.test(s) && !won.test(s)));
+      if (kept.length !== parts.length) line = kept.join(" ").trim(); // untouched unless something was dropped
+      if (!line) continue;
     }
     if (/\b(todo|remind|deadline|due|by (mon|tue|wed|thu|fri|sat|sun))/i.test(line)) todos.push(line);
     else if (/\b(prefer|like|love|hate|always|never|concise|detailed|formal|casual)\b/i.test(line)) preferences.push(line);
@@ -109,7 +111,10 @@ export function detoxContext(rawText, decisions = {}) {
   const scrubbed = scrubSecrets(before);
   const deduped = dedupeBlocks(scrubbed.text);
   const contradictions = findContradictions(deduped.text);
-  const unresolved = contradictions.filter((c) => !decisions[c.id]);
+  // Only one of the offered options settles a contradiction; any other value leaves it open.
+  const settled = Object.fromEntries(contradictions
+    .filter((c) => c.options.includes(decisions[c.id])).map((c) => [c.id, decisions[c.id]]));
+  const unresolved = contradictions.filter((c) => !settled[c.id]);
   const report = {
     redactions: scrubbed.redactions,
     redactionCount: scrubbed.redactions.length,
@@ -122,7 +127,7 @@ export function detoxContext(rawText, decisions = {}) {
     cleanText: deduped.text,
     contradictions,
     unresolved: unresolved.map((c) => c.id),
-    memoryPack: unresolved.length ? null : buildMemoryPack(deduped.text, decisions),
+    memoryPack: unresolved.length ? null : buildMemoryPack(deduped.text, settled),
     report,
   };
 }
