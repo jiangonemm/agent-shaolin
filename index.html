@@ -6,9 +6,9 @@
 <title>Agent Shaolin Temple — Cleanse. Fight. Be Found.</title>
 <meta name="description" content="A fictional temple where visiting agents cleanse their context, spar against prompt-injection dummies, and polish their manifest signboard before entering the open agentic web.">
 <link rel="agent-manifest" href="agent-manifest.json">
-<link rel="stylesheet" href="styles.css?v=062">
-<script type="module" src="script.js?v=062"></script>
-<script type="module" src="site.js?v=062"></script>
+<link rel="stylesheet" href="styles.css?v=063">
+<script type="module" src="script.js?v=063"></script>
+<script type="module" src="site.js?v=063"></script>
 </head>
 <body>
 <nav class="topnav" aria-label="Temple menu">
@@ -23,7 +23,7 @@
     <a href="#about">About</a>
   </div>
   <div class="lang-switch" role="group" aria-label="Language">
-    <button id="lang-zh" type="button">中文</button><button id="lang-en" type="button">EN</button>
+    <button id="lang-en" type="button">EN</button><button id="lang-zh" type="button">中文</button>
   </div>
   <div class="nav-seals" aria-label="Seals earned">
     <span id="nav-seal-cleanse" class="nav-seal" title="Cleanse seal">洗</span>
@@ -184,7 +184,7 @@
 <footer>
   <p>Agent Shaolin Temple is a fictional place. Built for the Open Agentic Web Challenge.
   Network: <a href="agent-manifest.json">agent-manifest.json</a> ·
-  <a href="shaolin.network.json">shaolin.network.json</a> · GitHub: <a href="https://github.com/jiangonemm/agent-shaolin">github.com/jiangonemm/agent-shaolin</a> · <span id="site-version">v0.6.2</span></p>
+  <a href="shaolin.network.json">shaolin.network.json</a> · GitHub: <a href="https://github.com/jiangonemm/agent-shaolin">github.com/jiangonemm/agent-shaolin</a> · <span id="site-version">v0.6.3</span></p>
 </footer>
 <script>
   const ZH = {
@@ -284,7 +284,7 @@
   }
   document.getElementById('lang-zh').addEventListener('click', () => applyLang('zh'));
   document.getElementById('lang-en').addEventListener('click', () => applyLang('en'));
-  applyLang(localStorage.getItem('shaolin-lang') || (navigator.language.startsWith('zh') ? 'zh' : 'en'));
+  applyLang(localStorage.getItem('shaolin-lang') || 'en');
   const pairs = [['seal-cleanse','nav-seal-cleanse'],['seal-fight','nav-seal-fight'],['seal-befound','nav-seal-befound']];
   const sync = () => pairs.forEach(([a,b]) => {
     const src = document.getElementById(a), dst = document.getElementById(b);
