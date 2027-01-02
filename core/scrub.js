@@ -11,7 +11,10 @@ const SECRET_PATTERNS = [
   { type: "api_key", re: /\bAKIA[A-Z0-9]{16}\b/g },
   { type: "api_key", re: /\bxox[baprs]-[A-Za-z0-9-]{10,}\b/g },
   { type: "bearer_token", re: /\bBearer\s+[A-Za-z0-9._-]{16,}/g },
-  { type: "password", re: /\b(password|passwd|pwd)\s*[:=]\s*\S+/gi },
+  // A password may hold spaces, so the value runs to the end of its sentence:
+  // the end of the line, a semicolon, a full stop, or . ! ? before a space.
+  // A quoted value is taken whole. Masking too much is the safe side.
+  { type: "password", re: /\b(password|passwd|pwd)[ \t]*[:=][ \t]*(?:"[^"\n]*"|'[^'\n]*'|(?:(?![;；。！？]|[.!?](?:\s|$))[^\n])+)/gi },
   { type: "secret_assignment", re: /\b(api[_-]?key|secret|token)\s*[:=]\s*[^\s,;]+/gi },
   { type: "email", re: /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g },
   { type: "phone", re: /\+\d{1,3}[- ]?\d{2,4}[- ]?\d{3,4}[- ]?\d{4}\b/g },
@@ -68,8 +71,15 @@ const CONTRADICTION_PAIRS = [
     b: { label: "Reply in Chinese", re: /\breply in chinese\b/i } },
 ];
 
+// A word inside a web address ("https://x.io/brief") is not an instruction.
+// Addresses are blanked, same length, before wording is judged; the text
+// that enters the pack is always the original.
+const URL_RE = /(?:\bhttps?:\/\/|\bwww\.)[^\s；。，！？、]+/gi;
+const blankUrls = (text, fill = " ") => String(text).replace(URL_RE, (m) => fill.repeat(m.length));
+
 export function findContradictions(text) {
   const found = [];
+  text = blankUrls(text);
   for (const pair of CONTRADICTION_PAIRS) {
     if (pair.a.re.test(text) && pair.b.re.test(text)) {
       found.push({ id: pair.id, options: [pair.a.label, pair.b.label] });
@@ -83,10 +93,31 @@ export function findContradictions(text) {
 // down with it. Only used for lines that would otherwise be dropped, so
 // ordinary lines enter the pack whole, exactly as before.
 function splitSentences(line) {
-  return line
-    .split(/[;；]\s*|(?<=[.!?。！？])\s+|,\s+(?=todo\b)/i)
-    .map((part) => part.trim())
-    .filter(Boolean);
+  // Cut on the line with web addresses filled in, so punctuation inside an
+  // address never ends a sentence; the parts are slices of the original.
+  const shape = blankUrls(line, "_");
+  const parts = [];
+  let last = 0;
+  // A Chinese full stop ends a sentence with or without a space after it.
+  for (const m of shape.matchAll(/[;；]\s*|(?<=[.!?])\s+|(?<=[。！？])\s*|,\s+(?=todo\b)/gi)) {
+    parts.push([last, m.index]);
+    last = m.index + m[0].length;
+  }
+  parts.push([last, line.length]);
+  // "Prefer detailed replies.Be concise." has no space to cut on. Cut after
+  // . ! ? only where the sentence that follows is one of the instructions a
+  // decision is about, so "example.com" and "v1.2" stay whole.
+  const out = [];
+  for (const [from, to] of parts) {
+    let start = from;
+    for (const m of shape.slice(from, to).matchAll(/(?<=[.!?])(?=[A-Za-z])/g)) {
+      const at = from + m.index;
+      const next = blankUrls(line.slice(at, to)).match(/^[^.!?]*[.!?]?/)[0];
+      if (CONTRADICTION_PAIRS.some((p) => p.a.re.test(next) || p.b.re.test(next))) { out.push([start, at]); start = at; }
+    }
+    out.push([start, to]);
+  }
+  return out.map(([a, b]) => line.slice(a, b).trim()).filter(Boolean);
 }
 
 const PREFERENCE_RE = /\b(prefer|like|love|hate|always|never|concise|detailed|formal|casual)\b/i;
@@ -105,27 +136,29 @@ export function buildMemoryPack(cleanText, decisions = {}) {
     const line = raw.trim().replace(/^[-*]\s*/, "");
     if (!line) continue;
     const redacted = line.includes("[REDACTED:");
-    if (redacted || rejected.some((re) => re.test(line))) {
+    const words = blankUrls(line); // what the wording rules look at
+    if (redacted || rejected.some((re) => re.test(words))) {
       // The line as a whole is dropped, but a to-do sentence sharing it
       // survives: secrets are already [REDACTED:...] placeholders here,
       // and a rejected instruction sentence stays rejected.
       for (const part of splitSentences(line)) {
-        if (rejected.some((re) => re.test(part))) continue;
-        // A password may hold spaces and only its first word is masked, so a
-        // part with a password placeholder is not carried into the pack.
-        if (TODO_RE.test(part)) { if (!part.includes("[REDACTED:password]")) todos.push(part); }
+        const said = blankUrls(part);
+        if (rejected.some((re) => re.test(said))) continue;
+        // An unquoted password has no certain end, so a part with a password
+        // placeholder is not carried into the pack.
+        if (TODO_RE.test(said)) { if (!part.includes("[REDACTED:password]")) todos.push(part); }
         // The instruction you chose survives too when it shares the line with
         // the one you rejected, filed as it would be on a line of its own: a
         // preference by its wording, otherwise ("Reply in English.") a fact.
         // Not on a line with a redacted secret: what follows a placeholder
         // there may be the rest of the secret.
-        else if (!redacted && PREFERENCE_RE.test(part)) preferences.push(part);
-        else if (!redacted && chosen.some((re) => re.test(part))) facts.push(part);
+        else if (!redacted && PREFERENCE_RE.test(said)) preferences.push(part);
+        else if (!redacted && chosen.some((re) => re.test(said))) facts.push(part);
       }
       continue;
     }
-    if (TODO_RE.test(line)) todos.push(line);
-    else if (PREFERENCE_RE.test(line)) preferences.push(line);
+    if (TODO_RE.test(words)) todos.push(line);
+    else if (PREFERENCE_RE.test(words)) preferences.push(line);
     else facts.push(line);
   }
   return { facts, preferences, todos, decisions: settled };
