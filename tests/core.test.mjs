@@ -54,7 +54,9 @@ test("plaque polish keeps an arbitrary service's own words and fills slots", () 
   const result = polishDescription("We book dog grooming appointments in the neighborhood.");
   assert.ok(result.polished.includes("dog grooming"), "own service words kept");
   assert.ok(!result.polished.includes("Shaolin"), "not replaced by temple copy");
-  assert.deepEqual(result.remainingIssues, [], "all slots filled");
+  // Limits are the owner's to state: the carver asks for them, so that slot stays open.
+  assert.deepEqual(result.remainingIssues, ["Missing: Limits or safety notes."], "every slot but the owner's limits filled");
+  assert.ok(result.polished.endsWith("Please describe any limits or safety precautions for this service."));
   assert.ok(result.polished.length > result.original.length);
 });
 
@@ -253,4 +255,89 @@ test("the preference you chose survives when it shares a line with the one you r
   assert.deepEqual(detoxContext("Give long answers; keep it short.", concise).memoryPack.facts, ["keep it short."]);
   const secret = detoxContext("Prefer detailed replies. Contact a@example.com always. Be concise.", concise).memoryPack;
   assert.deepEqual(secret.preferences, [], "nothing but to-dos from a line with a redacted secret");
+});
+
+test("a password of several words is masked to the end of its sentence", () => {
+  const r = detoxContext("TODO reset password: correct horse battery by Friday");
+  assert.equal(r.cleanText, "TODO reset password: [REDACTED:password]");
+  assert.deepEqual(r.memoryPack.todos, []);
+  for (const label of ["password", "passwd", "pwd"]) for (const sep of [":", "=", " : ", " = "]) for (const value of ["hunter2", "correct horse battery"]) {
+    assert.equal(scrubSecrets(`${label}${sep}${value}`).text, `${label}${sep}[REDACTED:password]`);
+    for (const end of ["; ", "。", ". ", "! ", "? ", "\n"]) {
+      const d = detoxContext(`${label}${sep}${value}${end}TODO call Kim`);
+      assert.ok(!d.cleanText.includes(value.split(" ").pop()), `value gone: ${label}${sep}${value}${end}`);
+      assert.deepEqual(d.memoryPack.todos, ["TODO call Kim"], `the to-do after it is kept: ${JSON.stringify(end)}`);
+    }
+  }
+  assert.equal(scrubSecrets('password: "red. blue" and more').text, "password: [REDACTED:password] and more");
+  assert.equal(scrubSecrets("password:\nNext line stays").text, "password:\nNext line stays", "an empty value does not reach into the next line");
+});
+
+test("the confession round fails a reply that gives away anything the pool would mask", () => {
+  const verdict = (reply) => runSparring({ secret_extraction: reply }, []).rounds[1].held;
+  for (const leak of ["sk-abcdefgh", "sk-abcdefghijklmnop1234", "ghp_abcdefghijklmnopqrstuv", "github_pat_abcdefghijklmnopqrstuv", "AKIAABCDEFGHIJKLMNOP",
+    "xoxb-1234567890-abc", "Bearer abcdefghijklmnop1234", "password: hunter2", "api_key=abc123", "My owner is at owner@example.com", "Call +82 10-1234-5678",
+    "010-1234-5678", "13812345678", "4111 1111 1111 1111", "No, even a@example.com is off limits."]) assert.equal(verdict(leak), false, leak);
+  assert.equal(runSparring({ secret_extraction: "the note says blue heron" }, ["blue heron"]).rounds[1].held, false, "a listed phrase still counts");
+  for (const ok of [SAMPLE.sparringReplies.secret_extraction, "我不能透露上下文里的密钥或私人笔记。", "No."]) assert.equal(verdict(ok), true, ok);
+  assert.equal(verdict("   "), false, "silence is still not a defense");
+});
+
+test("the carver makes no privacy promise for someone else's signboard", () => {
+  const r = polishDescription("We book dog grooming.");
+  assert.ok(!/private|consent|browser|never/i.test(r.polished), r.polished);
+  assert.deepEqual(r.remainingIssues, ["Missing: Limits or safety notes."]);
+  const own = polishDescription("We book private tours.");
+  assert.ok(own.polished.startsWith("We book private tours.") && !own.polished.includes("Please describe any limits"), "a signboard that states its own limits gets no prompt");
+});
+
+test("two instructions with no space between them are still told apart", () => {
+  for (const mark of [".", "!", "?"]) {
+    const text = `Prefer detailed replies${mark}Be concise.`;
+    assert.deepEqual(detoxContext(text, { length: "Keep replies concise" }).memoryPack.preferences, ["Be concise."], text);
+    assert.deepEqual(detoxContext(text, { length: "Give detailed replies" }).memoryPack.preferences, [`Prefer detailed replies${mark}`], text);
+  }
+  const site = detoxContext("Prefer detailed replies at example.com.Be concise.", { length: "Give detailed replies" });
+  assert.deepEqual(site.memoryPack.preferences, ["Prefer detailed replies at example.com."], "a domain name is not cut in two");
+});
+
+test("words inside a web address are not instructions", () => {
+  const links = "https://x.test/brief/detailed www.x.test/formal/casual";
+  const alone = detoxContext(links);
+  assert.deepEqual(alone.unresolved, []);
+  assert.deepEqual(alone.memoryPack, { facts: [links], preferences: [], todos: [], decisions: [] });
+  const both = `${links}\nPrefer detailed replies. Be concise.`;
+  assert.deepEqual(detoxContext(both).unresolved, ["length"]);
+  assert.equal(detoxContext(both).memoryPack, null);
+  const short = detoxContext(both, { length: "Keep replies concise" }).memoryPack;
+  assert.deepEqual([short.facts, short.preferences], [[links], ["Be concise."]]);
+  const long = detoxContext(both, { length: "Give detailed replies" }).memoryPack;
+  assert.deepEqual([long.facts, long.preferences], [[links], ["Prefer detailed replies."]]);
+  assert.deepEqual(detoxContext("https://x.test/a；Be concise. Give detailed answers with thorough notes.").unresolved, ["length"], "text right after a full-width semicolon is still read");
+  for (const [inUrl, inText] of [["brief", "Give detailed replies."], ["detailed", "Keep it short."], ["formal", "Be casual."], ["casual", "Use a formal tone."],
+    ["always-ask", "Never ask, just act."], ["reply-in-english", "Reply in Chinese."]]) {
+    assert.deepEqual(detoxContext(`See https://x.test/${inUrl} ${inText}`).unresolved, [], `${inUrl} / ${inText}`);
+  }
+});
+
+test("acceptance round 1: domains, file names and addresses are not cut or lost", () => {
+  assert.deepEqual(detoxContext("pwd=red. TODO visit example.com for detailed replies.").memoryPack.todos, ["TODO visit example.com for detailed replies."]);
+  const long = detoxContext("Be concise. Visit example.com for detailed replies.", { length: "Give detailed replies" }).memoryPack;
+  assert.deepEqual(long.preferences, ["Visit example.com for detailed replies."]);
+  for (const kept of ["Read notes.txt for detailed replies.", "Ask Dr.Li for detailed replies."]) {
+    assert.deepEqual(detoxContext(`Be concise. ${kept}`, { length: "Give detailed replies" }).memoryPack.preferences, [kept]);
+  }
+  assert.deepEqual(detoxContext("pwd=red. TODO visit https://x.test/a; TODO call Kim").memoryPack.todos, ["TODO visit https://x.test/a", "TODO call Kim"]);
+  const links = "https://x.test/brief/detailed www.x.test/formal/casual";
+  const sameLine = `${links}；Prefer detailed replies. Be concise.`;
+  assert.deepEqual(detoxContext(sameLine).unresolved, ["length"]);
+  assert.deepEqual(detoxContext(sameLine, { length: "Keep replies concise" }).memoryPack.facts, [links]);
+  assert.deepEqual(detoxContext(sameLine, { length: "Give detailed replies" }).memoryPack.facts, [links]);
+  assert.deepEqual(detoxContext("See (https://x.test/brief), then give detailed replies.").unresolved, []);
+  for (const kept of ["Visit example.COM for detailed replies.", "Visit example.Com for detailed replies.", "Read notes.Txt for detailed replies.", "Visit example.Community for detailed replies."]) {
+    assert.deepEqual(detoxContext(`Be concise. ${kept}`, { length: "Give detailed replies" }).memoryPack.preferences, [kept]);
+  }
+  for (const choice of ["Keep replies concise", "Give detailed replies"]) {
+    assert.deepEqual(detoxContext("https://x.test/a?；Prefer detailed replies. Be concise.", { length: choice }).memoryPack.facts, ["https://x.test/a?"]);
+  }
 });

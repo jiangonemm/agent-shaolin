@@ -64,7 +64,8 @@ function polishGeneric(original) {
   if (!SLOTS[1].re.test(original)) parts.push("Input: send the request details the visitor provides.");
   if (!SLOTS[2].re.test(original)) parts.push("Returns a structured result the calling agent can act on, with a short report of what was done.");
   if (!SLOTS[3].re.test(original)) parts.push("Call it when a visitor asks for this service, before handing the task to another site.");
-  if (!SLOTS[4].re.test(original)) parts.push("Private details stay in the visitor's browser; nothing is shared without consent, and secrets are never repeated back.");
+  // Limits are the owner's to state: the carver asks for them and promises nothing on their behalf.
+  if (!SLOTS[4].re.test(original)) parts.push("Please describe any limits or safety precautions for this service.");
   if (parts.join(" ").length < 80) parts.push("A visiting agent can discover this capability from this description and call it directly.");
   return parts.join(" ");
 }
