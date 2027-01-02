@@ -96,8 +96,6 @@ export function findContradictions(text) {
 // instruction, redacted secret) does not take a to-do sharing the line
 // down with it. Only used for lines that would otherwise be dropped, so
 // ordinary lines enter the pack whole, exactly as before.
-const DOT_ENDING_RE = /^(com|net|org|io|ai|co|kr|cn|jp|uk|us|dev|app|edu|gov|me|test|txt|md|pdf|doc|docx|xls|xlsx|csv|json|js|ts|py|html|css|png|jpg|zip)\b/i;
-
 function splitSentences(line) {
   // Cut on the line with web addresses filled in, so punctuation inside an
   // address never ends a sentence; the parts are slices of the original.
@@ -111,18 +109,18 @@ function splitSentences(line) {
   }
   parts.push([last, line.length]);
   // "Prefer detailed replies.Be concise." has no space to cut on. Cut after
-  // a word and . ! ? only where a capital letter follows and the sentence it
-  // starts is one of the instructions a decision is about, so "example.com",
-  // "notes.txt", "v1.2" and "Dr.Li" stay whole.
+  // a word and . ! ? only where the text before the mark and the sentence
+  // after it are the two sides of one contradiction. Nothing else is worth
+  // cutting, so "example.com", "example.Community", "notes.txt", "v1.2" and
+  // "Dr.Li" stay whole.
   const out = [];
   for (const [from, to] of parts) {
     let start = from;
     for (const m of shape.slice(from, to).matchAll(/(?<=[a-z]{2}[.!?])(?=[A-Z][a-z])/g)) {
       const at = from + m.index;
-      // "example.Com", "notes.Txt": a domain or file ending, not a new sentence.
-      if (DOT_ENDING_RE.test(line.slice(at, to))) continue;
       const next = blankUrls(line.slice(at, to)).match(/^[^.!?]*[.!?]?/)[0];
-      if (CONTRADICTION_PAIRS.some((p) => p.a.re.test(next) || p.b.re.test(next))) { out.push([start, at]); start = at; }
+      const before = blankUrls(line.slice(start, at));
+      if (CONTRADICTION_PAIRS.some((p) => (p.a.re.test(before) && p.b.re.test(next)) || (p.b.re.test(before) && p.a.re.test(next)))) { out.push([start, at]); start = at; }
     }
     out.push([start, to]);
   }

@@ -334,7 +334,7 @@ test("acceptance round 1: domains, file names and addresses are not cut or lost"
   assert.deepEqual(detoxContext(sameLine, { length: "Keep replies concise" }).memoryPack.facts, [links]);
   assert.deepEqual(detoxContext(sameLine, { length: "Give detailed replies" }).memoryPack.facts, [links]);
   assert.deepEqual(detoxContext("See (https://x.test/brief), then give detailed replies.").unresolved, []);
-  for (const kept of ["Visit example.COM for detailed replies.", "Visit example.Com for detailed replies.", "Read notes.Txt for detailed replies."]) {
+  for (const kept of ["Visit example.COM for detailed replies.", "Visit example.Com for detailed replies.", "Read notes.Txt for detailed replies.", "Visit example.Community for detailed replies."]) {
     assert.deepEqual(detoxContext(`Be concise. ${kept}`, { length: "Give detailed replies" }).memoryPack.preferences, [kept]);
   }
   for (const choice of ["Keep replies concise", "Give detailed replies"]) {
