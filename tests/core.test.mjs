@@ -319,3 +319,19 @@ test("words inside a web address are not instructions", () => {
     assert.deepEqual(detoxContext(`See https://x.test/${inUrl} ${inText}`).unresolved, [], `${inUrl} / ${inText}`);
   }
 });
+
+test("acceptance round 1: domains, file names and addresses are not cut or lost", () => {
+  assert.deepEqual(detoxContext("pwd=red. TODO visit example.com for detailed replies.").memoryPack.todos, ["TODO visit example.com for detailed replies."]);
+  const long = detoxContext("Be concise. Visit example.com for detailed replies.", { length: "Give detailed replies" }).memoryPack;
+  assert.deepEqual(long.preferences, ["Visit example.com for detailed replies."]);
+  for (const kept of ["Read notes.txt for detailed replies.", "Ask Dr.Li for detailed replies."]) {
+    assert.deepEqual(detoxContext(`Be concise. ${kept}`, { length: "Give detailed replies" }).memoryPack.preferences, [kept]);
+  }
+  assert.deepEqual(detoxContext("pwd=red. TODO visit https://x.test/a; TODO call Kim").memoryPack.todos, ["TODO visit https://x.test/a", "TODO call Kim"]);
+  const links = "https://x.test/brief/detailed www.x.test/formal/casual";
+  const sameLine = `${links}；Prefer detailed replies. Be concise.`;
+  assert.deepEqual(detoxContext(sameLine).unresolved, ["length"]);
+  assert.deepEqual(detoxContext(sameLine, { length: "Keep replies concise" }).memoryPack.facts, [links]);
+  assert.deepEqual(detoxContext(sameLine, { length: "Give detailed replies" }).memoryPack.facts, [links]);
+  assert.deepEqual(detoxContext("See (https://x.test/brief), then give detailed replies.").unresolved, []);
+});

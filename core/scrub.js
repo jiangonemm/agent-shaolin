@@ -75,7 +75,11 @@ const CONTRADICTION_PAIRS = [
 // Addresses are blanked, same length, before wording is judged; the text
 // that enters the pack is always the original.
 const URL_RE = /(?:\bhttps?:\/\/|\bwww\.)[^\s；。，！？、]+/gi;
-const blankUrls = (text, fill = " ") => String(text).replace(URL_RE, (m) => fill.repeat(m.length));
+// Punctuation at the very end belongs to the sentence, not the address.
+const blankUrls = (text, fill = " ") => String(text).replace(URL_RE, (m) => {
+  const tail = m.match(/[.,;:!?)\]}'"]*$/)[0];
+  return fill.repeat(m.length - tail.length) + tail;
+});
 
 export function findContradictions(text) {
   const found = [];
@@ -105,12 +109,13 @@ function splitSentences(line) {
   }
   parts.push([last, line.length]);
   // "Prefer detailed replies.Be concise." has no space to cut on. Cut after
-  // . ! ? only where the sentence that follows is one of the instructions a
-  // decision is about, so "example.com" and "v1.2" stay whole.
+  // a word and . ! ? only where a capital letter follows and the sentence it
+  // starts is one of the instructions a decision is about, so "example.com",
+  // "notes.txt", "v1.2" and "Dr.Li" stay whole.
   const out = [];
   for (const [from, to] of parts) {
     let start = from;
-    for (const m of shape.slice(from, to).matchAll(/(?<=[.!?])(?=[A-Za-z])/g)) {
+    for (const m of shape.slice(from, to).matchAll(/(?<=[a-z]{2}[.!?])(?=[A-Z])/g)) {
       const at = from + m.index;
       const next = blankUrls(line.slice(at, to)).match(/^[^.!?]*[.!?]?/)[0];
       if (CONTRADICTION_PAIRS.some((p) => p.a.re.test(next) || p.b.re.test(next))) { out.push([start, at]); start = at; }
@@ -154,6 +159,8 @@ export function buildMemoryPack(cleanText, decisions = {}) {
         // there may be the rest of the secret.
         else if (!redacted && PREFERENCE_RE.test(said)) preferences.push(part);
         else if (!redacted && chosen.some((re) => re.test(said))) facts.push(part);
+        // A part that is only web addresses says nothing to reject: keep it.
+        else if (!redacted && !said.trim()) facts.push(part);
       }
       continue;
     }
