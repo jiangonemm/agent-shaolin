@@ -234,3 +234,23 @@ test("a to-do that holds a password is not carried into the pack", async () => {
   assert.ok(!JSON.stringify(r.memoryPack).includes("horse battery"), "the rest of a spaced password stays out");
   assert.deepEqual(r.memoryPack.todos, ["TODO call Kim at [REDACTED:email]"], "other scrubbed to-dos are still kept");
 });
+
+test("the preference you chose survives when it shares a line with the one you rejected", async () => {
+  const { detoxContext } = await import("../core/scrub.js");
+  const concise = { length: "Keep replies concise" }, detailed = { length: "Give detailed replies" };
+  const line = "Prefer detailed replies. TODO call Kim. Be concise.";
+  assert.deepEqual(detoxContext(line, concise).memoryPack.preferences, ["Be concise."]);
+  assert.deepEqual(detoxContext(line, detailed).memoryPack.preferences, ["Prefer detailed replies."]);
+  assert.deepEqual(detoxContext(line, concise).memoryPack.todos, ["TODO call Kim."], "to-dos as before");
+  const r = detoxContext("Shop opens at 9. Prefer detailed replies; always ask first. Be concise.", concise).memoryPack;
+  assert.deepEqual(r.preferences, ["always ask first.", "Be concise."]);
+  assert.deepEqual(r.facts, [], "a fact on such a line is still not carried");
+  assert.ok(!JSON.stringify(r).includes("detailed"), "the rejected sentence stays out");
+  // A chosen instruction without a preference word is filed as on its own line: a fact.
+  const lang = detoxContext("Reply in Chinese. Reply in English. We open at 9.", { language: "Reply in English" }).memoryPack;
+  assert.deepEqual(lang.facts, ["Reply in English."]);
+  assert.deepEqual(detoxContext("Reply in English.\nWe open at 9.", {}).memoryPack.facts, ["Reply in English.", "We open at 9."], "same filing as on its own line");
+  assert.deepEqual(detoxContext("Give long answers; keep it short.", concise).memoryPack.facts, ["keep it short."]);
+  const secret = detoxContext("Prefer detailed replies. Contact a@example.com always. Be concise.", concise).memoryPack;
+  assert.deepEqual(secret.preferences, [], "nothing but to-dos from a line with a redacted secret");
+});

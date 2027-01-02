@@ -57,7 +57,9 @@ A caller demo lives in `caller/`: a stand-in visiting site that shows the
 consent card, discovers the manifest, and calls the three bridge actions
 cross-origin. A live copy runs on a different origin at
 https://sh28jw.csb.app/ — open it, click Allow, and watch a foreign site
-discover this temple and run all three trials. Or serve `caller/` on any
+discover this temple and run all three trials. It is hosted on CodeSandbox,
+which first shows its own "do you trust this sandbox" notice; confirm it
+once to reach the demo. Or serve `caller/` on any
 other origin and open it with `?auto=allow` or `?auto=decline` to simulate
 the visitor's choice.
 
