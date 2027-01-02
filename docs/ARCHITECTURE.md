@@ -101,7 +101,9 @@ visitors bring their own key (BYOK) or connect OpenRouter/Otari.
   "TODO call Dr." and "Li."). Two instructions written with no space
   ("Prefer detailed replies.Be concise.") are cut only where the text before
   the mark and the sentence after it are the two sides of one
-  contradiction, so a domain or file name stays whole. Words inside a web address
+  contradiction, so a domain or file name stays whole. A name whose
+  ending is itself one of those words ("notes.Concise") cannot be told
+  from a sentence and is cut. Words inside a web address
   (`https://…`, `www.…`) are not read as instructions, to-dos or
   preferences; the address itself still enters the pack. A bare domain
   without `http(s)://` or `www.` is read as ordinary text.
