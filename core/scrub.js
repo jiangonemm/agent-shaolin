@@ -96,6 +96,8 @@ export function findContradictions(text) {
 // instruction, redacted secret) does not take a to-do sharing the line
 // down with it. Only used for lines that would otherwise be dropped, so
 // ordinary lines enter the pack whole, exactly as before.
+const DOT_ENDING_RE = /^(com|net|org|io|ai|co|kr|cn|jp|uk|us|dev|app|edu|gov|me|test|txt|md|pdf|doc|docx|xls|xlsx|csv|json|js|ts|py|html|css|png|jpg|zip)\b/i;
+
 function splitSentences(line) {
   // Cut on the line with web addresses filled in, so punctuation inside an
   // address never ends a sentence; the parts are slices of the original.
@@ -115,8 +117,10 @@ function splitSentences(line) {
   const out = [];
   for (const [from, to] of parts) {
     let start = from;
-    for (const m of shape.slice(from, to).matchAll(/(?<=[a-z]{2}[.!?])(?=[A-Z])/g)) {
+    for (const m of shape.slice(from, to).matchAll(/(?<=[a-z]{2}[.!?])(?=[A-Z][a-z])/g)) {
       const at = from + m.index;
+      // "example.Com", "notes.Txt": a domain or file ending, not a new sentence.
+      if (DOT_ENDING_RE.test(line.slice(at, to))) continue;
       const next = blankUrls(line.slice(at, to)).match(/^[^.!?]*[.!?]?/)[0];
       if (CONTRADICTION_PAIRS.some((p) => p.a.re.test(next) || p.b.re.test(next))) { out.push([start, at]); start = at; }
     }
@@ -160,7 +164,7 @@ export function buildMemoryPack(cleanText, decisions = {}) {
         else if (!redacted && PREFERENCE_RE.test(said)) preferences.push(part);
         else if (!redacted && chosen.some((re) => re.test(said))) facts.push(part);
         // A part that is only web addresses says nothing to reject: keep it.
-        else if (!redacted && !said.trim()) facts.push(part);
+        else if (!redacted && !/[\p{L}\p{N}]/u.test(said)) facts.push(part);
       }
       continue;
     }

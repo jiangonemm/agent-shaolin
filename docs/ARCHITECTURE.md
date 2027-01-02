@@ -101,7 +101,8 @@ visitors bring their own key (BYOK) or connect OpenRouter/Otari.
   "TODO call Dr." and "Li."). Two instructions written with no space
   ("Prefer detailed replies.Be concise.") are cut only after a lowercase word
   where a capital letter follows and the second sentence is one of the
-  instructions a decision is about, so a domain or file name stays whole. Words inside a web address
+  instructions a decision is about, so a domain or file name stays whole
+  (common endings such as `.com` or `.txt` are never cut, in any case). Words inside a web address
   (`https://…`, `www.…`) are not read as instructions, to-dos or
   preferences; the address itself still enters the pack. A bare domain
   without `http(s)://` or `www.` is read as ordinary text.
